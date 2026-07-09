@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+
+# Agent and Context files
+AGENTS.md
+CLAUDE.md
+LICENSE
+context/

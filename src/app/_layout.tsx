@@ -7,8 +7,14 @@ import { store } from '@/redux/store';
 
 SplashScreen.preventAutoHideAsync();
 
+import { useEffect } from 'react';
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    SplashScreen.hideAsync();
+  }, []);
 
   return (
     <Provider store={store}>
