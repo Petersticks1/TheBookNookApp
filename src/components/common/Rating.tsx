@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors, spacing, typography } from '@/theme';
+import { Iconify } from 'react-native-iconify';
 
 interface RatingProps {
   rating: number;
@@ -10,7 +11,9 @@ interface RatingProps {
 export const Rating = ({ rating, reviewCount }: RatingProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.star}>★</Text>
+      <View style={{ marginRight: spacing.xs }}>
+        <Iconify icon="mdi:star" color={colors.rating} size={typography.sizes.md} />
+      </View>
       <Text style={styles.rating}>{rating.toFixed(1)}</Text>
       <Text style={styles.reviewCount}>({reviewCount})</Text>
     </View>

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "The Book Nook",
-    "slug": "the-book-nook",
+    "name": "Book Nook",
+    "slug": "book-nook",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",

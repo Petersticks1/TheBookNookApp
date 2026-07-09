@@ -31,6 +31,17 @@ export default function BookDetailsScreen() {
   const flyScale = useSharedValue(1);
   const flyOpacity = useSharedValue(0);
 
+  const flyingImageStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        { translateX: flyX.value },
+        { translateY: flyY.value },
+        { scale: flyScale.value },
+      ],
+      opacity: flyOpacity.value,
+    };
+  });
+
   if (isLoading) return <LoadingView />;
   if (isError || !book) return <ErrorView onRetry={refetch} />;
 
@@ -58,16 +69,6 @@ export default function BookDetailsScreen() {
     });
   };
 
-  const flyingImageStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        { translateX: flyX.value },
-        { translateY: flyY.value },
-        { scale: flyScale.value },
-      ],
-      opacity: flyOpacity.value,
-    };
-  });
 
   return (
     <View style={styles.container}>

@@ -4,6 +4,7 @@ import { useRouter, Stack } from 'expo-router';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming } from 'react-native-reanimated';
 import { useAppDispatch } from '@/redux/hooks';
 import { clearCart } from '@/redux/slices/cartSlice';
+import { Iconify } from 'react-native-iconify';
 import { PrimaryButton } from '@/components/common';
 import { colors, spacing, radius, typography } from '@/theme';
 
@@ -57,7 +58,7 @@ export default function CheckoutScreen() {
       <View style={styles.successContainer}>
         <Stack.Screen options={{ headerShown: false }} />
         <Animated.View style={[styles.successBadge, successAnimatedStyle]}>
-          <Text style={styles.checkIcon}>✓</Text>
+          <Iconify icon="mdi:check" size={48} color={colors.success} />
         </Animated.View>
         <Animated.Text style={[styles.successText, successAnimatedStyle]}>
           Order Confirmed!
@@ -162,11 +163,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 12,
     elevation: 8,
-  },
-  checkIcon: {
-    fontSize: 48,
-    color: colors.success,
-    fontWeight: 'bold',
   },
   successText: {
     fontSize: typography.sizes.xxl,

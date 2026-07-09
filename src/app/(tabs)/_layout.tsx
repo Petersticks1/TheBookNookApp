@@ -4,6 +4,7 @@ import { colors } from '@/theme';
 import { useAppSelector } from '@/redux/hooks';
 import { CartBadge } from '@/components/common';
 import { Text } from 'react-native';
+import { Iconify } from 'react-native-iconify';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -20,23 +21,23 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>🏠</Text>,
+          tabBarIcon: ({ color, size }) => <Iconify icon="mdi:home" color={color} size={size || 24} />,
         }}
       />
       <Tabs.Screen
         name="search"
         options={{
           title: 'Search',
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>🔍</Text>,
+          tabBarIcon: ({ color, size }) => <Iconify icon="mdi:magnify" color={color} size={size || 24} />,
         }}
       />
       <Tabs.Screen
         name="cart"
         options={{
           title: 'Cart',
-          tabBarIcon: ({ color }) => (
+          tabBarIcon: ({ color, size }) => (
             <>
-              <Text style={{ color, fontSize: 20 }}>🛒</Text>
+              <Iconify icon="mdi:cart" color={color} size={size || 24} />
               <CartBadge count={cartCount} />
             </>
           ),
