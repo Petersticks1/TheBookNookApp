@@ -1,0 +1,49 @@
+import React from 'react';
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, TouchableOpacityProps } from 'react-native';
+import { colors, spacing, radius, typography } from '@/theme';
+
+interface PrimaryButtonProps extends TouchableOpacityProps {
+  title: string;
+  loading?: boolean;
+}
+
+export const PrimaryButton = ({ title, loading, style, disabled, ...props }: PrimaryButtonProps) => {
+  return (
+    <TouchableOpacity
+      style={[
+        styles.button,
+        (disabled || loading) && styles.disabled,
+        style,
+      ]}
+      disabled={disabled || loading}
+      activeOpacity={0.8}
+      {...props}
+    >
+      {loading ? (
+        <ActivityIndicator color={colors.text.inverse} />
+      ) : (
+        <Text style={styles.text}>{title}</Text>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  button: {
+    backgroundColor: colors.primary,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+  },
+  disabled: {
+    backgroundColor: colors.border,
+  },
+  text: {
+    color: colors.text.inverse,
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.semiBold,
+  },
+});

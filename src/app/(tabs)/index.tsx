@@ -1,0 +1,60 @@
+import React, { useState } from 'react';
+import { View, FlatList, StyleSheet } from 'react-native';
+import { useSearchBooksQuery } from '@/redux/api/booksApi';
+import { BookCard } from '@/components/books/BookCard';
+import { LoadingView, ErrorView, EmptyView } from '@/components/common';
+import { colors } from '@/theme';
+
+export default function HomeScreen() {
+  const [page, setPage] = useState(1);
+  const limit = 20;
+  
+  // For home screen, we'll fetch a default query like 'bestsellers' or 'fiction'
+  const { data, isLoading, isError, error, refetch, isFetching } = useSearchBooksQuery({
+    query: 'fiction',
+    page,
+    limit,
+  });
+
+  if (isLoading && page === 1) {
+    return <LoadingView />;
+  }
+
+  if (isError && page === 1) {
+    return <ErrorView onRetry={refetch} />;
+  }
+
+  const handleLoadMore = () => {
+    // Basic pagination logic, we check if we actually have more items before bumping the page
+    if (!isFetching && data && data.docs.length >= limit) {
+      setPage(prev => prev + 1);
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={data?.docs || []}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <BookCard book={item} />}
+        contentContainerStyle={styles.listContainer}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.5}
+        ListEmptyComponent={<EmptyView message="No books found." />}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  listContainer: {
+    paddingVertical: 16,
+  },
+});

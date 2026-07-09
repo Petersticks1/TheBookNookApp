@@ -1,0 +1,151 @@
+import React from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
+import { useAppSelector, useAppDispatch } from '@/redux/hooks';
+import { removeFromCart, updateQuantity } from '@/redux/slices/cartSlice';
+import { EmptyView, PrimaryButton, BookPrice } from '@/components/common';
+import { QuantitySelector } from '@/components/cart/QuantitySelector';
+import { colors, spacing, radius, typography } from '@/theme';
+
+export default function CartScreen() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const cartItems = useAppSelector(state => state.cart.items);
+  
+  const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
+  const handleIncrement = (id: string, current: number) => {
+    dispatch(updateQuantity({ id, quantity: current + 1 }));
+  };
+
+  const handleDecrement = (id: string, current: number) => {
+    if (current > 1) {
+      dispatch(updateQuantity({ id, quantity: current - 1 }));
+    } else {
+      dispatch(removeFromCart(id));
+    }
+  };
+
+  const handleRemove = (id: string) => {
+    dispatch(removeFromCart(id));
+  };
+
+  if (cartItems.length === 0) {
+    return <EmptyView message="Your cart is currently empty. Start browsing to add some books!" />;
+  }
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={cartItems}
+        keyExtractor={item => item.id}
+        contentContainerStyle={styles.listContainer}
+        renderItem={({ item }) => (
+          <View style={styles.cartItem}>
+            <Image source={item.image} style={styles.image} contentFit="cover" />
+            
+            <View style={styles.itemDetails}>
+              <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
+              <BookPrice price={item.price} />
+              
+              <View style={styles.actionsRow}>
+                <QuantitySelector 
+                  quantity={item.quantity}
+                  onIncrement={() => handleIncrement(item.id, item.quantity)}
+                  onDecrement={() => handleDecrement(item.id, item.quantity)}
+                />
+                
+                <TouchableOpacity onPress={() => handleRemove(item.id)} style={styles.removeBtn}>
+                  <Text style={styles.removeText}>Remove</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        )}
+      />
+
+      <View style={styles.footer}>
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>Subtotal</Text>
+          <BookPrice price={subtotal} size="lg" />
+        </View>
+        <PrimaryButton 
+          title="Proceed to Checkout" 
+          onPress={() => router.push('/checkout')} 
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  listContainer: {
+    padding: spacing.md,
+  },
+  cartItem: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    marginBottom: spacing.md,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  image: {
+    width: 60,
+    height: 90,
+    borderRadius: radius.sm,
+    backgroundColor: colors.border,
+  },
+  itemDetails: {
+    flex: 1,
+    marginLeft: spacing.md,
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.xs,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.sm,
+  },
+  removeBtn: {
+    padding: spacing.xs,
+  },
+  removeText: {
+    color: colors.error,
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.medium,
+  },
+  footer: {
+    backgroundColor: colors.surface,
+    padding: spacing.xl,
+    paddingBottom: spacing.xxl,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+  },
+  totalLabel: {
+    fontSize: typography.sizes.lg,
+    color: colors.text.secondary,
+    fontWeight: typography.weights.medium,
+  },
+});

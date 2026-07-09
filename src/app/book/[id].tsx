@@ -1,0 +1,234 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { useLocalSearchParams, Stack } from 'expo-router';
+import { Image } from 'expo-image';
+import Animated, { 
+  useSharedValue, 
+  useAnimatedStyle, 
+  withTiming, 
+  runOnJS,
+  Easing
+} from 'react-native-reanimated';
+import { useGetBookDetailsQuery } from '@/redux/api/booksApi';
+import { useAppDispatch } from '@/redux/hooks';
+import { addToCart } from '@/redux/slices/cartSlice';
+import { LoadingView, ErrorView, BookPrice, Rating, PrimaryButton } from '@/components/common';
+import { colors, spacing, radius, typography } from '@/theme';
+
+const { width, height } = Dimensions.get('window');
+
+export default function BookDetailsScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const dispatch = useAppDispatch();
+  const { data: book, isLoading, isError, refetch } = useGetBookDetailsQuery(id);
+
+  // Animation states
+  const [isAnimating, setIsAnimating] = useState(false);
+  
+  // Reanimated values for flying image
+  const flyX = useSharedValue(0);
+  const flyY = useSharedValue(0);
+  const flyScale = useSharedValue(1);
+  const flyOpacity = useSharedValue(0);
+
+  if (isLoading) return <LoadingView />;
+  if (isError || !book) return <ErrorView onRetry={refetch} />;
+
+  const handleAddToCart = () => {
+    if (isAnimating) return;
+    
+    // Start animation
+    setIsAnimating(true);
+    flyOpacity.value = 1;
+    flyX.value = 0;
+    flyY.value = 0;
+    flyScale.value = 1;
+
+    // Dispatch immediately so the badge updates and bounces
+    dispatch(addToCart(book));
+
+    // Fly to top right (approximate cart icon position in header)
+    flyX.value = withTiming(width / 2 - 40, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
+    flyY.value = withTiming(-height / 2 + 50, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
+    flyScale.value = withTiming(0.1, { duration: 600 });
+    flyOpacity.value = withTiming(0, { duration: 600 }, (finished) => {
+      if (finished) {
+        runOnJS(setIsAnimating)(false);
+      }
+    });
+  };
+
+  const flyingImageStyle = useAnimatedStyle(() => {
+    return {
+      transform: [
+        { translateX: flyX.value },
+        { translateY: flyY.value },
+        { scale: flyScale.value },
+      ],
+      opacity: flyOpacity.value,
+    };
+  });
+
+  return (
+    <View style={styles.container}>
+      <Stack.Screen options={{ title: book.title }} />
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        
+        <View style={styles.header}>
+          <View style={styles.imageContainer}>
+            <Image
+              source={book.image}
+              style={styles.image}
+              contentFit="cover"
+              transition={300}
+            />
+            
+            {/* Flying Image Clone */}
+            {isAnimating && (
+              <Animated.View style={[styles.flyingImageWrapper, flyingImageStyle]} pointerEvents="none">
+                <Image source={book.image} style={styles.image} contentFit="cover" />
+              </Animated.View>
+            )}
+          </View>
+
+          <View style={styles.headerInfo}>
+            <Text style={styles.title}>{book.title}</Text>
+            <Text style={styles.author}>{book.author}</Text>
+            <View style={styles.ratingWrapper}>
+              <Rating rating={book.rating} reviewCount={book.reviewCount} />
+            </View>
+            <View style={styles.categoryBadge}>
+              <Text style={styles.categoryText}>{book.category}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.priceCard}>
+          <View>
+            <BookPrice price={book.price} size="lg" />
+            <Text style={styles.stockText}>
+              {book.stock > 0 ? `${book.stock} in stock` : 'Out of stock'}
+            </Text>
+          </View>
+          <PrimaryButton 
+            title="Add to Cart" 
+            onPress={handleAddToCart} 
+            disabled={book.stock === 0 || isAnimating}
+            style={styles.addButton}
+          />
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Description</Text>
+          <Text style={styles.description}>{book.description}</Text>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  scrollContent: {
+    padding: spacing.md,
+  },
+  header: {
+    flexDirection: 'row',
+    marginBottom: spacing.lg,
+  },
+  imageContainer: {
+    width: 120,
+    height: 180,
+    borderRadius: radius.md,
+    backgroundColor: colors.border,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 4,
+    zIndex: 2, // ensure it flies over other elements initially
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    borderRadius: radius.md,
+  },
+  flyingImageWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 120,
+    height: 180,
+    zIndex: 1000,
+  },
+  headerInfo: {
+    flex: 1,
+    marginLeft: spacing.lg,
+    justifyContent: 'flex-start',
+  },
+  title: {
+    fontSize: typography.sizes.xl,
+    fontWeight: typography.weights.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.xs,
+  },
+  author: {
+    fontSize: typography.sizes.md,
+    color: colors.text.secondary,
+    marginBottom: spacing.md,
+  },
+  ratingWrapper: {
+    marginBottom: spacing.md,
+  },
+  categoryBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primaryLight,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.sm,
+  },
+  categoryText: {
+    color: colors.primaryDark,
+    fontSize: typography.sizes.xs,
+    fontWeight: typography.weights.semiBold,
+  },
+  priceCard: {
+    backgroundColor: colors.surface,
+    padding: spacing.lg,
+    borderRadius: radius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.lg,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  stockText: {
+    fontSize: typography.sizes.sm,
+    color: colors.success,
+    marginTop: spacing.xs,
+  },
+  addButton: {
+    minWidth: 140,
+  },
+  section: {
+    marginBottom: spacing.lg,
+  },
+  sectionTitle: {
+    fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.sm,
+  },
+  description: {
+    fontSize: typography.sizes.md,
+    color: colors.text.secondary,
+    lineHeight: 24,
+  },
+});

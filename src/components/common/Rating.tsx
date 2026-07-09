@@ -1,0 +1,40 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { colors, spacing, typography } from '@/theme';
+
+interface RatingProps {
+  rating: number;
+  reviewCount: number;
+}
+
+export const Rating = ({ rating, reviewCount }: RatingProps) => {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.star}>★</Text>
+      <Text style={styles.rating}>{rating.toFixed(1)}</Text>
+      <Text style={styles.reviewCount}>({reviewCount})</Text>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  star: {
+    color: colors.rating,
+    fontSize: typography.sizes.md,
+    marginRight: spacing.xs,
+  },
+  rating: {
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.medium,
+    color: colors.text.primary,
+    marginRight: spacing.xs,
+  },
+  reviewCount: {
+    fontSize: typography.sizes.xs,
+    color: colors.text.light,
+  },
+});
