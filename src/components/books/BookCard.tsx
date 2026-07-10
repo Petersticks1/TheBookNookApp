@@ -17,7 +17,7 @@ interface BookCardProps {
   book: Book;
 }
 
-export const BookCard = ({ book }: BookCardProps) => {
+export const BookCard = React.memo(({ book }: BookCardProps) => {
   const router = useRouter();
   const scale = useSharedValue(1);
 
@@ -138,7 +138,7 @@ export const BookCard = ({ book }: BookCardProps) => {
       </TouchableOpacity>
     </Animated.View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {
