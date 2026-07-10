@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, FlatList, TextInput, StyleSheet } from 'react-native';
+import { View, FlatList, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
 import { useLazySearchBooksQuery } from '@/redux/api/booksApi';
 import { BookCard } from '@/components/books/BookCard';
 import { LoadingView, ErrorView, EmptyView } from '@/components/common';
@@ -12,12 +12,19 @@ export default function SearchScreen() {
 
   const [triggerSearch, { data, isLoading, isError, isFetching }] = useLazySearchBooksQuery();
 
+  const [isDebouncing, setIsDebouncing] = useState(false);
+
   // Debounce search
   useEffect(() => {
-    if (!query.trim()) return;
+    if (!query.trim()) {
+      setIsDebouncing(false);
+      return;
+    }
 
+    setIsDebouncing(true);
     const timeoutId = setTimeout(() => {
       setPage(1);
+      setIsDebouncing(false);
       triggerSearch({ query, page: 1, limit });
     }, 500);
 
@@ -45,7 +52,9 @@ export default function SearchScreen() {
         />
       </View>
 
-      {isLoading && page === 1 ? (
+      {!query.trim() ? (
+        <EmptyView message="Start typing to search for books." />
+      ) : isDebouncing || (isLoading && page === 1) ? (
         <LoadingView />
       ) : isError ? (
         <ErrorView onRetry={() => triggerSearch({ query, page, limit })} />
@@ -57,8 +66,13 @@ export default function SearchScreen() {
           contentContainerStyle={styles.listContainer}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.5}
-          ListEmptyComponent={
-            query.trim() ? <EmptyView message="No books found." /> : <EmptyView message="Start typing to search for books." />
+          ListEmptyComponent={<EmptyView message="No books found." />}
+          ListFooterComponent={() => 
+            isFetching && page > 1 ? (
+              <View style={styles.footerLoader}>
+                <ActivityIndicator size="small" color={colors.primary} />
+              </View>
+            ) : null
           }
         />
       )}
@@ -88,5 +102,9 @@ const styles = StyleSheet.create({
   listContainer: {
     paddingVertical: spacing.md,
     flexGrow: 1,
+  },
+  footerLoader: {
+    paddingVertical: spacing.md,
+    alignItems: 'center',
   },
 });
