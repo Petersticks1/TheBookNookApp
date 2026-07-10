@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
+import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { Book } from '@/types';
 import { spacing, radius, typography } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
@@ -20,7 +21,7 @@ interface BookCardProps {
 }
 
 export const BookCard = React.memo(({ book }: BookCardProps) => {
-  const { colors } = useTheme();
+  const { theme, colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const router = useRouter();
@@ -40,6 +41,7 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
 
   const dispatch = useAppDispatch();
   const [isAnimating, setIsAnimating] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
 
   const flyX = useSharedValue(0);
   const flyY = useSharedValue(0);
@@ -101,13 +103,25 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
       >
         <View style={styles.imageContainer}>
           {book.image ? (
-            <Image
-              source={book.image}
-              style={styles.image}
-              contentFit="cover"
-              transition={300}
-              placeholder="LKN]a0~q.8?b_3RjD%t7Rj%MD%WB"
-            />
+            <>
+              {loading && (
+                <View style={StyleSheet.absoluteFillObject}>
+                  <SkeletonPlaceholder 
+                    backgroundColor={theme === 'dark' ? colors.border : '#E5E7EB'} 
+                    highlightColor={theme === 'dark' ? colors.surface : '#F3F4F6'}
+                  >
+                    <SkeletonPlaceholder.Item width={80} height={120} borderRadius={radius.sm} />
+                  </SkeletonPlaceholder>
+                </View>
+              )}
+              <Image
+                source={book.image}
+                style={[styles.image, { opacity: loading ? 0 : 1 }]}
+                contentFit="cover"
+                transition={300}
+                onLoadEnd={() => setLoading(false)}
+              />
+            </>
           ) : (
             <View style={[styles.image, styles.fallbackImage]}>
               <Iconify icon="mdi:book-open-page-variant" size={48} color={colors.text.secondary} />
@@ -172,6 +186,12 @@ const getStyles = (colors: ThemeColors) => StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: radius.sm,
+  },
+  skeleton: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: colors.border,
+    borderRadius: radius.sm,
+    zIndex: 1,
   },
   fallbackImage: {
     backgroundColor: colors.surface,

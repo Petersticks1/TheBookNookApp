@@ -25,6 +25,14 @@ module.exports = function (api) {
           ],
         },
       ],
+      [
+        'module-resolver',
+        {
+          alias: {
+            'react-native-linear-gradient': 'expo-linear-gradient',
+          },
+        },
+      ],
     ],
   };
 };
