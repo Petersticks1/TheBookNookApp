@@ -1,5 +1,9 @@
 export type ThemeColors = typeof lightColors;
 
+/**
+ * Global color palette for the Light Theme.
+ * Follows a standard material-style naming convention.
+ */
 export const lightColors = {
   primary: '#208AEF',
   primaryLight: '#E6F4FE',
@@ -20,12 +24,16 @@ export const lightColors = {
   transparent: 'transparent',
 };
 
+/**
+ * Global color palette for the Dark Theme.
+ * Maps the same keys to darker hues and inverse contrast pairs.
+ */
 export const darkColors: ThemeColors = {
-  primary: '#208AEF', // Keep primary brand color same or slightly adjust if needed
-  primaryLight: '#0B62BA', // Inverse for dark mode
+  primary: '#208AEF',
+  primaryLight: '#0B62BA',
   primaryDark: '#E6F4FE',
-  background: '#111827', // Very dark gray/black
-  surface: '#1F2937', // Slightly lighter gray for cards
+  background: '#111827',
+  surface: '#1F2937',
   text: {
     primary: '#F9FAFB',
     secondary: '#D1D5DB',

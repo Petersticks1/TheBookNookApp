@@ -20,13 +20,19 @@ interface BookCardProps {
   book: Book;
 }
 
+/**
+ * A highly interactive card component displaying book information.
+ * Uses Reanimated for press-in scale effects and a complex "fly to cart" animation.
+ * Optimized with React.memo to prevent unnecessary re-renders in FlatLists.
+ */
 export const BookCard = React.memo(({ book }: BookCardProps) => {
   const { theme, colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const router = useRouter();
+  
+  // Shared value for the press scale animation
   const scale = useSharedValue(1);
-
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
@@ -43,6 +49,7 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
   const [isAnimating, setIsAnimating] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
 
+  // Shared values for the flying ghost image when adding to cart
   const flyX = useSharedValue(0);
   const flyY = useSharedValue(0);
   const flyScale = useSharedValue(1);
@@ -57,6 +64,10 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
     opacity: flyOpacity.value,
   }));
 
+  /**
+   * Handles adding a book to the cart and triggers the flying animation.
+   * Calculates the exact trajectory based on the touch event's pageY coordinate.
+   */
   const handleAddToCart = (e: any) => {
     if (isAnimating) return;
 
@@ -68,14 +79,15 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
     flyY.value = 0;
     flyScale.value = 1;
 
+    // Dispatch redux action immediately for UI responsiveness
     dispatch(addToCart(book));
 
     // Fly towards bottom right (cart icon in tab bar)
-    // We calculate the exact vertical distance needed by using the touch event's pageY
     const travelY = height - pageY + 20;
     flyX.value = withTiming(width - 120, { duration: 600 });
     flyY.value = withTiming(travelY, { duration: 600 });
     flyScale.value = withTiming(0.1, { duration: 600 });
+    
     flyOpacity.value = withTiming(0, { duration: 600 }, (finished) => {
       if (finished) {
         runOnJS(setIsAnimating)(false);
@@ -127,6 +139,8 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
               <Iconify icon="mdi:book-open-page-variant" size={48} color={colors.text.secondary} />
             </View>
           )}
+          
+          {/* Ghost image overlay used for the add to cart animation */}
           {isAnimating && (
             <Animated.View style={[styles.flyingImageWrapper, flyingImageStyle]} pointerEvents="none">
               {book.image ? (
@@ -139,10 +153,12 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
             </Animated.View>
           )}
         </View>
+
         <View style={styles.content}>
           <Text style={styles.title} numberOfLines={2}>{book.title}</Text>
           <Text style={styles.author} numberOfLines={1}>{book.author}</Text>
           <Rating rating={book.rating} reviewCount={book.reviewCount} />
+          
           <View style={styles.footer}>
             <BookPrice price={book.price} />
             <TouchableOpacity

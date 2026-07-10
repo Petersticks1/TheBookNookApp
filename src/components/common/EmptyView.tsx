@@ -10,6 +10,10 @@ interface EmptyViewProps {
   icon?: string;
 }
 
+/**
+ * Reusable placeholder view for empty states (e.g. empty cart, no search results).
+ * Displays a descriptive message and an optional Iconify icon.
+ */
 export const EmptyView = ({ message, icon }: EmptyViewProps) => {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);

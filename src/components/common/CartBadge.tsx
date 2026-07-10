@@ -9,6 +9,10 @@ interface CartBadgeProps {
   count: number;
 }
 
+/**
+ * An animated notification badge designed for the cart icon.
+ * Triggers a bounce and blink sequence whenever the count prop updates.
+ */
 export const CartBadge = ({ count }: CartBadgeProps) => {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
@@ -16,15 +20,16 @@ export const CartBadge = ({ count }: CartBadgeProps) => {
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
 
+  // Trigger animation sequence whenever the count is updated (e.g. item added to cart)
   useEffect(() => {
     if (count > 0) {
-      // Exaggerated bounce
+      // Exaggerated bounce effect
       scale.value = withSequence(
         withTiming(1.4, { duration: 100 }),
         withSpring(1, { damping: 4, stiffness: 200 })
       );
 
-      // Blink effect
+      // Fast blink effect
       opacity.value = withSequence(
         withTiming(0.3, { duration: 100 }),
         withTiming(1, { duration: 200 })

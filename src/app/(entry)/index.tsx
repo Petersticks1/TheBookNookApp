@@ -19,26 +19,31 @@ import { setHasLaunched } from '@/utils/storage';
 
 const { width } = Dimensions.get('window');
 
+/**
+ * Welcome / Entry Screen
+ * Displayed to the user on their first ever launch of the app.
+ * Features a complex Reanimated v4 3D book-opening animation.
+ */
 export default function WelcomeScreen() {
     const { colors } = useTheme();
     const styles = React.useMemo(() => getStyles(colors), [colors]);
     const router = useRouter();
 
-    // Animation values
+    // Reanimated shared values for driving animations
     const bookOpenValue = useSharedValue(0);
     const fadeAppearsValue = useSharedValue(0);
 
+    // Trigger animations after component mounts and layout is painted
     useEffect(() => {
-        // Wait for the navigation transition and layout to finish before starting animations
         const timeout = setTimeout(() => {
             requestAnimationFrame(() => {
-                // Start book opening animation after a small delay
+                // Animate the book cover opening from 0 to 1
                 bookOpenValue.value = withDelay(
                     300,
                     withTiming(1, { duration: 1200, easing: Easing.bezier(0.25, 0.1, 0.25, 1) })
                 );
 
-                // Fade in the content and button
+                // Fade in the textual content and CTA button sequentially
                 fadeAppearsValue.value = withDelay(
                     1000,
                     withTiming(1, { duration: 800 })
@@ -49,8 +54,12 @@ export default function WelcomeScreen() {
         return () => clearTimeout(timeout);
     }, []);
 
+    /**
+     * Animated style for the front cover of the book.
+     * Uses a 3D perspective to rotate the cover along the Y-axis.
+     */
     const frontCoverStyle = useAnimatedStyle(() => {
-        // Rotate from 0 to -160 degrees
+        // Rotate from 0 to -160 degrees based on the shared value
         const rotateY = `${bookOpenValue.value * -160}deg`;
         return {
             transform: [
@@ -61,6 +70,9 @@ export default function WelcomeScreen() {
         };
     });
 
+    /**
+     * Animated style for fading in and translating the text/button.
+     */
     const contentStyle = useAnimatedStyle(() => {
         return {
             opacity: fadeAppearsValue.value,
@@ -68,6 +80,11 @@ export default function WelcomeScreen() {
         };
     });
 
+    /**
+     * Handles the start action.
+     * Sets a flag in local storage to prevent this screen from showing again,
+     * then navigates directly to the main tabs layout.
+     */
     const handleStart = async () => {
         await setHasLaunched();
         router.replace('/(tabs)');
@@ -75,8 +92,9 @@ export default function WelcomeScreen() {
 
     return (
         <View style={styles.container}>
+            {/* 3D Book Animation Container */}
             <View style={styles.bookContainer}>
-                {/* Back cover and pages (revealed when opened) */}
+                {/* Back cover and internal pages (revealed when cover opens) */}
                 <View style={styles.bookBack}>
                     <View style={styles.pagesLayer} />
                     <View style={styles.pagesLayer2} />
@@ -94,6 +112,7 @@ export default function WelcomeScreen() {
                 </Animated.View>
             </View>
 
+            {/* Fading Welcome Text */}
             <Animated.View style={[styles.textContainer, contentStyle]}>
                 <Text style={styles.title}>Welcome to Book Nook</Text>
                 <Text style={styles.subtitle}>
@@ -101,6 +120,7 @@ export default function WelcomeScreen() {
                 </Text>
             </Animated.View>
 
+            {/* Fading CTA Button */}
             <Animated.View style={[styles.buttonContainer, contentStyle]}>
                 <PrimaryButton
                     title="Start browsing"

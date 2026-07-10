@@ -10,6 +10,10 @@ interface RatingProps {
   reviewCount: number;
 }
 
+/**
+ * Visual rating component for books.
+ * Displays a star icon alongside the numeric rating out of 5 and the total review count.
+ */
 export const Rating = ({ rating, reviewCount }: RatingProps) => {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);

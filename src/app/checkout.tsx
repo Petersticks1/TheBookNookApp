@@ -10,6 +10,11 @@ import { spacing, radius, typography } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { ThemeColors } from '@/constants/theme/colors';
 
+/**
+ * Checkout Screen
+ * A simulated checkout flow that validates input and simulates a network call.
+ * Uses Reanimated for a celebratory success animation upon completion.
+ */
 export default function CheckoutScreen() {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
@@ -17,16 +22,20 @@ export default function CheckoutScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
 
+  // Local form state
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [card, setCard] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // Success animation states
+  // Reanimated values for the success badge popping in
   const scale = useSharedValue(0.5);
   const opacity = useSharedValue(0);
 
+  /**
+   * Validates input, simulates an API delay, and triggers completion state.
+   */
   const handleCheckout = () => {
     if (!name.trim() || !address.trim() || !card.trim()) {
       Alert.alert('Missing Fields', 'Please fill in all checkout details.');
@@ -35,17 +44,19 @@ export default function CheckoutScreen() {
 
     setLoading(true);
 
-    // Simulate API call
+    // Simulate an async checkout API call
     setTimeout(() => {
       setLoading(false);
       setSuccess(true);
+      
+      // Clear the redux cart
       dispatch(clearCart());
 
-      // Trigger success animation
+      // Trigger the success badge pop-in animation
       opacity.value = withTiming(1, { duration: 400 });
       scale.value = withSpring(1, { damping: 10, stiffness: 100 });
 
-      // Navigate back home after a delay
+      // Navigate back to home root after 3 seconds
       setTimeout(() => {
         router.dismissAll();
         router.replace('/');
@@ -53,14 +64,19 @@ export default function CheckoutScreen() {
     }, 1500);
   };
 
+  /**
+   * Animated style bound to the shared values for the success view.
+   */
   const successAnimatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
     transform: [{ scale: scale.value }],
   }));
 
+  // Render the success state overlay if checkout succeeds
   if (success) {
     return (
       <View style={styles.successContainer}>
+        {/* Hide header on success screen */}
         <Stack.Screen options={{ headerShown: false }} />
         <Animated.View style={[styles.successBadge, successAnimatedStyle]}>
           <Iconify icon="mdi:check" size={48} color={colors.success} />
@@ -75,6 +91,7 @@ export default function CheckoutScreen() {
     );
   }
 
+  // Render checkout form
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: 'Checkout' }} />

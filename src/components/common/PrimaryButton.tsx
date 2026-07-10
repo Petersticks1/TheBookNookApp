@@ -9,6 +9,10 @@ interface PrimaryButtonProps extends TouchableOpacityProps {
   loading?: boolean;
 }
 
+/**
+ * A highly reusable Primary Button component for the application.
+ * Adapts its colors to the active theme and handles loading states via ActivityIndicator.
+ */
 export const PrimaryButton = ({ title, loading, style, disabled, ...props }: PrimaryButtonProps) => {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);

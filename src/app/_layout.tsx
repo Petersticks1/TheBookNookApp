@@ -6,14 +6,19 @@ import { useColorScheme } from 'react-native';
 import { Provider } from 'react-redux';
 import { store } from '@/redux/store';
 import { AppThemeProvider, useTheme } from '@/context/ThemeContext';
-
-SplashScreen.preventAutoHideAsync();
-
 import { useEffect } from 'react';
 
+// Prevent splash screen from autohiding until root layout is fully mounted
+SplashScreen.preventAutoHideAsync();
+
+/**
+ * Internal Navigator layout that consumes the custom ThemeContext.
+ * Injects our design system's variables directly into React Navigation's native elements.
+ */
 function RootLayoutNav() {
   const { theme, colors } = useTheme();
 
+  // Map our custom theme colors onto React Navigation's expected theme structure
   const customTheme = {
     ...(theme === 'dark' ? DarkTheme : DefaultTheme),
     colors: {
@@ -40,8 +45,13 @@ function RootLayoutNav() {
   );
 }
 
+/**
+ * Root Application Layout
+ * Wraps the entire application in global providers (Redux and Theme Context).
+ */
 export default function RootLayout() {
   useEffect(() => {
+    // Hide the splash screen once all providers are set up
     SplashScreen.hideAsync();
   }, []);
 

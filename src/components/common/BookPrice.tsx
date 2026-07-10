@@ -10,6 +10,11 @@ interface BookPriceProps {
   size?: 'md' | 'lg';
 }
 
+/**
+ * Standardized component for rendering book prices.
+ * Highlights the currency symbol with the primary theme color.
+ * Supports a "large" size variant for detail screens.
+ */
 export const BookPrice = ({ price, style, size = 'md' }: BookPriceProps) => {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);

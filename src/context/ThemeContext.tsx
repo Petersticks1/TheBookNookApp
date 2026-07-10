@@ -4,6 +4,9 @@ import { lightColors, darkColors, ThemeColors } from '@/constants/theme/colors';
 
 type Theme = 'light' | 'dark';
 
+/**
+ * Interface defining the structure of the ThemeContext.
+ */
 interface ThemeContextType {
   theme: Theme;
   colors: ThemeColors;
@@ -12,20 +15,29 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/**
+ * Provider component that wraps the application and supplies theme variables.
+ * Automatically synchronizes with the system's preferred color scheme.
+ */
 export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const systemColorScheme = useColorScheme();
   const [theme, setTheme] = useState<Theme>(systemColorScheme === 'dark' ? 'dark' : 'light');
 
+  // Listen for system theme changes and update the local state accordingly
   useEffect(() => {
     if (systemColorScheme) {
       setTheme(systemColorScheme);
     }
   }, [systemColorScheme]);
 
+  /**
+   * Manually toggles the application theme between light and dark modes.
+   */
   const toggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
   };
 
+  // Derive the active color palette based on the current theme state
   const colors = theme === 'dark' ? darkColors : lightColors;
 
   return (
@@ -35,6 +47,11 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 };
 
+/**
+ * Custom hook to consume the ThemeContext.
+ * @throws Error if used outside of an AppThemeProvider.
+ * @returns {ThemeContextType} The active theme and color palette.
+ */
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
   if (!context) {

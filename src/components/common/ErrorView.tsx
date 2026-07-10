@@ -10,6 +10,10 @@ interface ErrorViewProps {
   onRetry: () => void;
 }
 
+/**
+ * Fallback error boundary UI.
+ * Displayed when an RTK Query fails. Provides a localized "Try Again" button for the user to refetch.
+ */
 export const ErrorView = ({ message = 'Something went wrong.', onRetry }: ErrorViewProps) => {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);

@@ -7,6 +7,11 @@ import { spacing, radius, typography } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { ThemeColors } from '@/constants/theme/colors';
 
+/**
+ * Search Screen
+ * Allows users to search for books by title or author.
+ * Implements a debounce on the text input to prevent excessive API calls.
+ */
 export default function SearchScreen() {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
@@ -15,11 +20,15 @@ export default function SearchScreen() {
   const [page, setPage] = useState(1);
   const limit = 20;
 
+  // useLazy variant so we only trigger queries when the user types
   const [triggerSearch, { data, isLoading, isError, isFetching }] = useLazySearchBooksQuery();
 
   const [isDebouncing, setIsDebouncing] = useState(false);
 
-  // Debounce search
+  /**
+   * Debounce search effect.
+   * Waits 500ms after the user stops typing before triggering the API call.
+   */
   useEffect(() => {
     if (!query.trim()) {
       setIsDebouncing(false);
@@ -36,6 +45,9 @@ export default function SearchScreen() {
     return () => clearTimeout(timeoutId);
   }, [query, triggerSearch]);
 
+  /**
+   * Pagination handler for infinite scrolling.
+   */
   const handleLoadMore = () => {
     if (!isFetching && data && data.docs.length >= limit) {
       const nextPage = page + 1;
@@ -58,6 +70,7 @@ export default function SearchScreen() {
         />
       </View>
 
+      {/* Conditional rendering based on search state */}
       {!query.trim() ? (
         <EmptyView message="Start typing to search for books." icon="mdi:book-search-outline" />
       ) : isDebouncing || (isLoading && page === 1) ? (

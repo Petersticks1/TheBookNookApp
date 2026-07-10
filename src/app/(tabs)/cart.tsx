@@ -10,6 +10,11 @@ import { spacing, radius, typography } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { ThemeColors } from '@/constants/theme/colors';
 
+/**
+ * Cart Screen
+ * Displays items currently inside the Redux cart slice.
+ * Allows users to adjust item quantities, remove items, and see the dynamic subtotal.
+ */
 export default function CartScreen() {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
@@ -18,12 +23,20 @@ export default function CartScreen() {
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector(state => state.cart.items);
 
+  // Pure mathematical derivation of the subtotal based on the current items array
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
+  /**
+   * Dispatches an action to increment an item's quantity.
+   */
   const handleIncrement = (id: string, current: number) => {
     dispatch(updateQuantity({ id, quantity: current + 1 }));
   };
 
+  /**
+   * Dispatches an action to decrement an item's quantity.
+   * Automatically removes the item if the quantity drops below 1.
+   */
   const handleDecrement = (id: string, current: number) => {
     if (current > 1) {
       dispatch(updateQuantity({ id, quantity: current - 1 }));
@@ -32,10 +45,14 @@ export default function CartScreen() {
     }
   };
 
+  /**
+   * Dispatches an action to completely remove an item from the cart.
+   */
   const handleRemove = (id: string) => {
     dispatch(removeFromCart(id));
   };
 
+  // Render an empty state if no items exist
   if (cartItems.length === 0) {
     return <EmptyView message="Your cart is currently empty. Start browsing to add some books!" icon="mdi:cart-outline" />;
   }
@@ -59,6 +76,7 @@ export default function CartScreen() {
               <BookPrice price={item.price} />
 
               <View style={styles.actionsRow}>
+                {/* Custom component to handle quantity +/- with stock limits */}
                 <QuantitySelector
                   quantity={item.quantity}
                   onIncrement={() => handleIncrement(item.id, item.quantity)}
@@ -75,6 +93,7 @@ export default function CartScreen() {
         )}
       />
 
+      {/* Persistent footer showing the calculated subtotal and checkout CTA */}
       <View style={styles.footer}>
         <View style={styles.totalRow}>
           <Text style={styles.totalLabel}>Subtotal</Text>

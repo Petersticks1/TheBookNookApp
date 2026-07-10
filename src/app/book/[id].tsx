@@ -20,6 +20,12 @@ import { Iconify } from 'react-native-iconify';
 
 const { width, height } = Dimensions.get('window');
 
+/**
+ * Book Details Screen
+ * Deep-dive into a specific book, fetched via its OpenLibrary ID.
+ * Features a complex Reanimated animation that flies a clone of the book cover 
+ * into a Floating Action Button (FAB) upon adding to cart.
+ */
 export default function BookDetailsScreen() {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
@@ -30,23 +36,27 @@ export default function BookDetailsScreen() {
   const cartItems = useAppSelector(state => state.cart.items);
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
+  // Fetch full details for the specific book
   const { data: book, isLoading, isError, refetch } = useGetBookDetailsQuery(id);
 
-  // Check stock limits
+  // Ensure users cannot add more books than are mocked in stock
   const currentCartItem = cartItems.find(item => item.id === id);
   const quantityInCart = currentCartItem ? currentCartItem.quantity : 0;
   const isMaxStockReached = book ? quantityInCart >= book.stock : false;
 
-  // Animation and modal states
+  // Animation and full-screen modal states
   const [isAnimating, setIsAnimating] = useState(false);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
 
-  // Reanimated values for flying image
+  // Reanimated values for flying image to cart
   const flyX = useSharedValue(0);
   const flyY = useSharedValue(0);
   const flyScale = useSharedValue(1);
   const flyOpacity = useSharedValue(0);
 
+  /**
+   * Reanimated style for the duplicated flying book cover.
+   */
   const flyingImageStyle = useAnimatedStyle(() => {
     return {
       transform: [
@@ -61,25 +71,32 @@ export default function BookDetailsScreen() {
   if (isLoading) return <LoadingView />;
   if (isError || !book) return <ErrorView onRetry={refetch} />;
 
+  // Display author parsed from params (faster) or fallback to fetched details
   const displayAuthor = author && author !== 'Unknown Author' ? author : book.author;
 
+  /**
+   * Adds the item to the redux cart and runs a sequence of layout animations
+   * moving a duplicate image across the screen into the cart FAB.
+   */
   const handleAddToCart = () => {
     if (isAnimating) return;
 
-    // Start animation
+    // Reset animation state
     setIsAnimating(true);
     flyOpacity.value = 1;
     flyX.value = 0;
     flyY.value = 0;
     flyScale.value = 1;
 
-    // Dispatch immediately so the badge updates and bounces
+    // Dispatch redux action immediately so the cart badge updates and springs
     dispatch(addToCart(book));
 
-    // Fly to FAB at bottom right
+    // Animate to FAB coordinates (bottom right)
     flyX.value = withTiming(width - 70, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
     flyY.value = withTiming(height - 100, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
     flyScale.value = withTiming(0.1, { duration: 600 });
+    
+    // Fade out and clean up JS thread state when done
     flyOpacity.value = withTiming(0, { duration: 600 }, (finished) => {
       if (finished) {
         runOnJS(setIsAnimating)(false);
@@ -87,12 +104,12 @@ export default function BookDetailsScreen() {
     });
   };
 
-
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: book.title }} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
 
+        {/* Header Block: Image and Quick Stats */}
         <View style={styles.header}>
           <View style={styles.imageContainer}>
             <TouchableOpacity onPress={() => setIsPreviewVisible(true)} activeOpacity={0.9} disabled={!book.image}>
@@ -110,7 +127,7 @@ export default function BookDetailsScreen() {
               )}
             </TouchableOpacity>
 
-            {/* Flying Image Clone */}
+            {/* Ghost Image overlay that detaches and flies away on add */}
             {isAnimating && (
               <Animated.View style={[styles.flyingImageWrapper, flyingImageStyle]} pointerEvents="none">
                 {book.image ? (
@@ -124,6 +141,7 @@ export default function BookDetailsScreen() {
             )}
           </View>
 
+          {/* Title and Ratings */}
           <View style={styles.headerInfo}>
             <Text style={styles.title}>{book.title}</Text>
             <Text style={styles.author}>{displayAuthor}</Text>
@@ -136,6 +154,7 @@ export default function BookDetailsScreen() {
           </View>
         </View>
 
+        {/* Pricing Block */}
         <View style={styles.priceCard}>
           <View>
             <BookPrice price={book.price} size="lg" />
@@ -151,6 +170,7 @@ export default function BookDetailsScreen() {
           />
         </View>
 
+        {/* Description Block */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Description</Text>
           <Text style={styles.description}>
@@ -159,6 +179,7 @@ export default function BookDetailsScreen() {
         </View>
       </ScrollView>
 
+      {/* Persistent Floating Cart Button (shows if cart isn't empty, or during animation) */}
       {(cartCount > 0 || isAnimating) && (
         <TouchableOpacity
           style={styles.fab}
@@ -170,6 +191,7 @@ export default function BookDetailsScreen() {
         </TouchableOpacity>
       )}
 
+      {/* Full screen image preview modal */}
       <Modal
         visible={isPreviewVisible}
         transparent={true}

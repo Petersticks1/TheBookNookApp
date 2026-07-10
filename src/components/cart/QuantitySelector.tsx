@@ -11,9 +11,14 @@ interface QuantitySelectorProps {
   maxQuantity?: number;
 }
 
+/**
+ * A UI component for increasing and decreasing quantities.
+ * Disables the increment button when the current quantity reaches maxQuantity (stock).
+ */
 export const QuantitySelector = ({ quantity, onIncrement, onDecrement, maxQuantity }: QuantitySelectorProps) => {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
+  
   return (
     <View style={styles.container}>
       <TouchableOpacity

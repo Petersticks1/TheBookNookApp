@@ -1,7 +1,14 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { Book } from '../../types';
 
-// Deterministic seed function to generate consistent mock numbers based on ID
+/**
+ * Deterministic seed function to generate consistent mock numbers based on ID.
+ * Since the Open Library API doesn't provide commercial data like price or stock,
+ * we deterministically generate these values so they remain consistent across sessions.
+ *
+ * @param id - The unique book identifier
+ * @returns Object containing mock price, rating, reviewCount, and stock
+ */
 const generateMockData = (id: string) => {
   const seed = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return {
@@ -12,13 +19,20 @@ const generateMockData = (id: string) => {
   };
 };
 
+/**
+ * RTK Query API slice for fetching book data from the Open Library API.
+ */
 export const booksApi = createApi({
   reducerPath: 'booksApi',
   baseQuery: fetchBaseQuery({ baseUrl: 'https://openlibrary.org/' }),
   endpoints: (builder) => ({
+    /**
+     * Searches for books based on a query string with pagination support.
+     */
     searchBooks: builder.query<{ docs: Book[]; numFound: number }, { query: string; page: number; limit: number }>({
       query: ({ query, page, limit }) => `search.json?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`,
       transformResponse: (response: any) => {
+        // Map the raw API response to our unified Book interface
         const docs = response.docs.map((item: any) => {
           const id = item.key ? item.key.replace('/works/', '') : Math.random().toString();
           const mockData = generateMockData(id);
@@ -38,11 +52,11 @@ export const booksApi = createApi({
         });
         return { docs, numFound: response.numFound };
       },
-      // Keep same cache entry for the same query string, so pages merge
+      // Keep same cache entry for the same query string, so pages merge in infinite scrolling
       serializeQueryArgs: ({ endpointName, queryArgs }) => {
         return `${endpointName}-${queryArgs.query}`;
       },
-      // Always merge incoming docs to the existing cache
+      // Always merge incoming docs to the existing cache for pagination
       merge: (currentCache, newItems) => {
         currentCache.docs.push(...newItems.docs);
         currentCache.numFound = newItems.numFound;
@@ -52,6 +66,9 @@ export const booksApi = createApi({
         return currentArg?.page !== previousArg?.page;
       },
     }),
+    /**
+     * Fetches detailed information for a specific book by its ID.
+     */
     getBookDetails: builder.query<Book, string>({
       query: (id) => `works/${id}.json`,
       transformResponse: (response: any, meta, id) => {

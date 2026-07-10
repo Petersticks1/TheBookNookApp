@@ -1,3 +1,7 @@
+/**
+ * Export barrel for all common UI components.
+ * Allows for cleaner imports across the application.
+ */
 export * from './PrimaryButton';
 export * from './BookPrice';
 export * from './Rating';
