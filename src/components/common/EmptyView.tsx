@@ -1,25 +1,32 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Iconify } from 'react-native-iconify';
-import { colors, spacing, typography } from '@/constants/theme';
+import { spacing, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 interface EmptyViewProps {
   message: string;
   icon?: string;
 }
 
-export const EmptyView = ({ message, icon }: EmptyViewProps) => (
-  <View style={styles.container}>
-    {icon && (
-      <View style={{ marginBottom: spacing.md }}>
-        <Iconify icon={icon} size={64} color={colors.text.secondary} />
-      </View>
-    )}
-    <Text style={styles.message}>{message}</Text>
-  </View>
-);
+export const EmptyView = ({ message, icon }: EmptyViewProps) => {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
 
-const styles = StyleSheet.create({
+  return (
+    <View style={styles.container}>
+      {icon && (
+        <View style={{ marginBottom: spacing.md }}>
+          <Iconify icon={icon} size={64} color={colors.text.secondary} />
+        </View>
+      )}
+      <Text style={styles.message}>{message}</Text>
+    </View>
+  );
+};
+
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',

@@ -3,9 +3,13 @@ import { View, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
 import { useSearchBooksQuery } from '@/redux/api/booksApi';
 import { BookCard } from '@/components/books/BookCard';
 import { LoadingView, ErrorView, EmptyView } from '@/components/common';
-import { colors } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 export default function HomeScreen() {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
+
   const [page, setPage] = useState(1);
   const limit = 20;
 
@@ -56,7 +60,7 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,

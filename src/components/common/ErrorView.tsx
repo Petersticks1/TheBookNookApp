@@ -1,22 +1,29 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { PrimaryButton } from './PrimaryButton';
-import { colors, spacing, typography } from '@/constants/theme';
+import { spacing, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 interface ErrorViewProps {
   message?: string;
   onRetry: () => void;
 }
 
-export const ErrorView = ({ message = 'Something went wrong.', onRetry }: ErrorViewProps) => (
-  <View style={styles.container}>
-    <Text style={styles.title}>Oops!</Text>
-    <Text style={styles.message}>{message}</Text>
-    <PrimaryButton title="Try Again" onPress={onRetry} />
-  </View>
-);
+export const ErrorView = ({ message = 'Something went wrong.', onRetry }: ErrorViewProps) => {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
 
-const styles = StyleSheet.create({
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Oops!</Text>
+      <Text style={styles.message}>{message}</Text>
+      <PrimaryButton title="Try Again" onPress={onRetry} />
+    </View>
+  );
+};
+
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',

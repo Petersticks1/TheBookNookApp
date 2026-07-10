@@ -1,6 +1,8 @@
 import React from 'react';
 import { Text, StyleSheet, View, StyleProp, ViewStyle } from 'react-native';
-import { colors, typography } from '@/constants/theme';
+import { typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 interface BookPriceProps {
   price: number;
@@ -9,6 +11,8 @@ interface BookPriceProps {
 }
 
 export const BookPrice = ({ price, style, size = 'md' }: BookPriceProps) => {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
   return (
     <View style={[styles.container, style]}>
       <Text style={[styles.currency, size === 'lg' && styles.currencyLg]}>$</Text>
@@ -19,7 +23,7 @@ export const BookPrice = ({ price, style, size = 'md' }: BookPriceProps) => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'flex-start',

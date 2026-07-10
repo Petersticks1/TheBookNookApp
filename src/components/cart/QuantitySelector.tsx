@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { colors, spacing, radius, typography } from '@/constants/theme';
+import { spacing, radius, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 interface QuantitySelectorProps {
   quantity: number;
@@ -9,6 +11,8 @@ interface QuantitySelectorProps {
 }
 
 export const QuantitySelector = ({ quantity, onIncrement, onDecrement }: QuantitySelectorProps) => {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
   return (
     <View style={styles.container}>
       <TouchableOpacity
@@ -34,7 +38,7 @@ export const QuantitySelector = ({ quantity, onIncrement, onDecrement }: Quantit
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -6,9 +6,14 @@ import { useAppSelector, useAppDispatch } from '@/redux/hooks';
 import { removeFromCart, updateQuantity } from '@/redux/slices/cartSlice';
 import { EmptyView, PrimaryButton, BookPrice } from '@/components/common';
 import { QuantitySelector } from '@/components/cart/QuantitySelector';
-import { colors, spacing, radius, typography } from '@/constants/theme';
+import { spacing, radius, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 export default function CartScreen() {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
+
   const router = useRouter();
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector(state => state.cart.items);
@@ -79,7 +84,7 @@ export default function CartScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,

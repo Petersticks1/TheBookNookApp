@@ -3,9 +3,14 @@ import { View, FlatList, TextInput, StyleSheet, ActivityIndicator } from 'react-
 import { useLazySearchBooksQuery } from '@/redux/api/booksApi';
 import { BookCard } from '@/components/books/BookCard';
 import { LoadingView, ErrorView, EmptyView } from '@/components/common';
-import { colors, spacing, radius, typography } from '@/constants/theme';
+import { spacing, radius, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 export default function SearchScreen() {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
+
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const limit = 20;
@@ -80,7 +85,7 @@ export default function SearchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,

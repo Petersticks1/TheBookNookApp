@@ -1,13 +1,18 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence, withTiming } from 'react-native-reanimated';
-import { colors, typography } from '@/constants/theme';
+import { typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 interface CartBadgeProps {
   count: number;
 }
 
 export const CartBadge = ({ count }: CartBadgeProps) => {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
+
   const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
 
@@ -43,7 +48,7 @@ export const CartBadge = ({ count }: CartBadgeProps) => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   badge: {
     position: 'absolute',
     top: -8,

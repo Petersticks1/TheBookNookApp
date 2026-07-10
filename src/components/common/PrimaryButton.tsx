@@ -1,6 +1,8 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, TouchableOpacityProps } from 'react-native';
-import { colors, spacing, radius, typography } from '@/constants/theme';
+import { spacing, radius, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 interface PrimaryButtonProps extends TouchableOpacityProps {
   title: string;
@@ -8,6 +10,9 @@ interface PrimaryButtonProps extends TouchableOpacityProps {
 }
 
 export const PrimaryButton = ({ title, loading, style, disabled, ...props }: PrimaryButtonProps) => {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
+
   return (
     <TouchableOpacity
       style={[
@@ -28,7 +33,7 @@ export const PrimaryButton = ({ title, loading, style, disabled, ...props }: Pri
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   button: {
     backgroundColor: colors.primary,
     paddingVertical: spacing.md,

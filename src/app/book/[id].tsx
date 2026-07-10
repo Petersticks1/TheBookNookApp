@@ -13,12 +13,17 @@ import { useGetBookDetailsQuery } from '@/redux/api/booksApi';
 import { useAppDispatch } from '@/redux/hooks';
 import { addToCart } from '@/redux/slices/cartSlice';
 import { LoadingView, ErrorView, BookPrice, Rating, PrimaryButton } from '@/components/common';
-import { colors, spacing, radius, typography } from '@/constants/theme';
+import { spacing, radius, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 import { Iconify } from 'react-native-iconify';
 
 const { width, height } = Dimensions.get('window');
 
 export default function BookDetailsScreen() {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
+
   const { id, author } = useLocalSearchParams<{ id: string; author?: string }>();
   const dispatch = useAppDispatch();
   const { data: book, isLoading, isError, refetch } = useGetBookDetailsQuery(id);
@@ -179,7 +184,7 @@ export default function BookDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,

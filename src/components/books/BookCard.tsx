@@ -4,7 +4,9 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
 import { Book } from '@/types';
-import { colors, spacing, radius, typography } from '@/constants/theme';
+import { spacing, radius, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 import { BookPrice, Rating } from '@/components/common';
 import { Iconify } from 'react-native-iconify';
 import { useAppDispatch } from '@/redux/hooks';
@@ -18,6 +20,9 @@ interface BookCardProps {
 }
 
 export const BookCard = React.memo(({ book }: BookCardProps) => {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
+
   const router = useRouter();
   const scale = useSharedValue(1);
 
@@ -140,7 +145,7 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
   );
 });
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

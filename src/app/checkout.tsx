@@ -6,9 +6,14 @@ import { useAppDispatch } from '@/redux/hooks';
 import { clearCart } from '@/redux/slices/cartSlice';
 import { Iconify } from 'react-native-iconify';
 import { PrimaryButton } from '@/components/common';
-import { colors, spacing, radius, typography } from '@/constants/theme';
+import { spacing, radius, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 
 export default function CheckoutScreen() {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
+
   const router = useRouter();
   const dispatch = useAppDispatch();
 
@@ -111,7 +116,7 @@ export default function CheckoutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,

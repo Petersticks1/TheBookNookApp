@@ -18,7 +18,9 @@ module.exports = function (api) {
             'mdi:book-open-page-variant',
             'mdi:cart-outline',
             'mdi:book-search-outline',
-            'mdi:book-remove-outline'
+            'mdi:book-remove-outline',
+            'mdi:weather-sunny',
+            'mdi:weather-night'
           ],
         },
       ],

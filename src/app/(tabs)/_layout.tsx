@@ -1,21 +1,34 @@
 import { Tabs } from 'expo-router';
-import { useColorScheme } from 'react-native';
-import { colors } from '@/constants/theme';
 import { useAppSelector } from '@/redux/hooks';
 import { CartBadge } from '@/components/common';
-import { Text } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import { Iconify } from 'react-native-iconify';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { theme, colors, toggleTheme } = useTheme();
   const cartItems = useAppSelector(state => state.cart.items);
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+
+  const headerRight = () => (
+    <TouchableOpacity onPress={toggleTheme} style={{ marginRight: 15 }}>
+      <Iconify 
+        icon={theme === 'dark' ? "mdi:weather-sunny" : "mdi:weather-night"} 
+        color={colors.text.primary} 
+        size={24} 
+      />
+    </TouchableOpacity>
+  );
 
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.text.primary,
         headerShown: true,
+        headerRight,
       }}>
       <Tabs.Screen
         name="index"

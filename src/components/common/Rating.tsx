@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '@/constants/theme';
+import { spacing, typography } from '@/constants/theme';
+import { useTheme } from '@/context/ThemeContext';
+import { ThemeColors } from '@/constants/theme/colors';
 import { Iconify } from 'react-native-iconify';
 
 interface RatingProps {
@@ -9,6 +11,8 @@ interface RatingProps {
 }
 
 export const Rating = ({ rating, reviewCount }: RatingProps) => {
+  const { colors } = useTheme();
+  const styles = React.useMemo(() => getStyles(colors), [colors]);
   return (
     <View style={styles.container}>
       <View style={{ marginRight: spacing.xs }}>
@@ -20,7 +24,7 @@ export const Rating = ({ rating, reviewCount }: RatingProps) => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
