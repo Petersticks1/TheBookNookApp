@@ -15,7 +15,10 @@ module.exports = function (api) {
             'mdi:check',
             'mdi:cart-plus',
             'mdi:close',
-            'mdi:book-open-page-variant'
+            'mdi:book-open-page-variant',
+            'mdi:cart-outline',
+            'mdi:book-search-outline',
+            'mdi:book-remove-outline'
           ],
         },
       ],

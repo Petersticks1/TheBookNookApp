@@ -40,7 +40,7 @@ export default function HomeScreen() {
         contentContainerStyle={styles.listContainer}
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.5}
-        ListEmptyComponent={<EmptyView message="No books found." />}
+        ListEmptyComponent={<EmptyView message="No books found." icon="mdi:book-remove-outline" />}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={5}

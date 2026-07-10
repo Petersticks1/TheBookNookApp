@@ -32,7 +32,7 @@ export default function CartScreen() {
   };
 
   if (cartItems.length === 0) {
-    return <EmptyView message="Your cart is currently empty. Start browsing to add some books!" />;
+    return <EmptyView message="Your cart is currently empty. Start browsing to add some books!" icon="mdi:cart-outline" />;
   }
 
   return (

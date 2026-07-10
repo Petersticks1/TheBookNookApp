@@ -53,7 +53,7 @@ export default function SearchScreen() {
       </View>
 
       {!query.trim() ? (
-        <EmptyView message="Start typing to search for books." />
+        <EmptyView message="Start typing to search for books." icon="mdi:book-search-outline" />
       ) : isDebouncing || (isLoading && page === 1) ? (
         <LoadingView />
       ) : isError ? (
@@ -66,7 +66,7 @@ export default function SearchScreen() {
           contentContainerStyle={styles.listContainer}
           onEndReached={handleLoadMore}
           onEndReachedThreshold={0.5}
-          ListEmptyComponent={<EmptyView message="No books found." />}
+          ListEmptyComponent={<EmptyView message="No books found." icon="mdi:book-remove-outline" />}
           ListFooterComponent={() => 
             isFetching && page > 1 ? (
               <View style={styles.footerLoader}>
