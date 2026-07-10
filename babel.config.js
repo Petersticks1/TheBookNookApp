@@ -20,7 +20,8 @@ module.exports = function (api) {
             'mdi:book-search-outline',
             'mdi:book-remove-outline',
             'mdi:weather-sunny',
-            'mdi:weather-night'
+            'mdi:weather-night',
+            'mdi:book-heart'
           ],
         },
       ],

@@ -30,6 +30,7 @@ function RootLayoutNav() {
   return (
     <ThemeProvider value={customTheme}>
       <Stack>
+        <Stack.Screen name="(entry)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="book/[id]" options={{ presentation: 'card', title: 'Book Details' }} />
       </Stack>
