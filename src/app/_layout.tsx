@@ -5,15 +5,39 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'react-native';
 import { Provider } from 'react-redux';
 import { store } from '@/redux/store';
-import { AppThemeProvider } from '@/context/ThemeContext';
+import { AppThemeProvider, useTheme } from '@/context/ThemeContext';
 
 SplashScreen.preventAutoHideAsync();
 
 import { useEffect } from 'react';
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+function RootLayoutNav() {
+  const { theme, colors } = useTheme();
 
+  const customTheme = {
+    ...(theme === 'dark' ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(theme === 'dark' ? DarkTheme.colors : DefaultTheme.colors),
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text.primary,
+      border: colors.border,
+      notification: colors.error,
+    },
+  };
+
+  return (
+    <ThemeProvider value={customTheme}>
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="book/[id]" options={{ presentation: 'card', title: 'Book Details' }} />
+      </Stack>
+    </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
   useEffect(() => {
     SplashScreen.hideAsync();
   }, []);
@@ -21,12 +45,7 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <AppThemeProvider>
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="book/[id]" options={{ presentation: 'card', title: 'Book Details' }} />
-          </Stack>
-        </ThemeProvider>
+        <RootLayoutNav />
       </AppThemeProvider>
     </Provider>
   );

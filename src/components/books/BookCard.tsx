@@ -136,7 +136,7 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
               style={styles.cartButton}
               accessibilityLabel={`Add ${book.title} to cart`}
             >
-              <Iconify icon="mdi:cart-plus" size={20} color={colors.primary} />
+              <Iconify icon="mdi:cart-plus" size={20} color={colors.primaryDark} />
             </TouchableOpacity>
           </View>
         </View>
