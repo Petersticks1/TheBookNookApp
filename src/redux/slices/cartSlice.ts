@@ -16,9 +16,13 @@ const cartSlice = createSlice({
     addToCart: (state, action: PayloadAction<Book>) => {
       const existingItem = state.items.find((item) => item.id === action.payload.id);
       if (existingItem) {
-        existingItem.quantity += 1;
+        if (existingItem.quantity < existingItem.stock) {
+          existingItem.quantity += 1;
+        }
       } else {
-        state.items.push({ ...action.payload, quantity: 1 });
+        if (action.payload.stock > 0) {
+          state.items.push({ ...action.payload, quantity: 1 });
+        }
       }
     },
     removeFromCart: (state, action: PayloadAction<string>) => {
@@ -26,7 +30,7 @@ const cartSlice = createSlice({
     },
     updateQuantity: (state, action: PayloadAction<{ id: string; quantity: number }>) => {
       const item = state.items.find((item) => item.id === action.payload.id);
-      if (item && action.payload.quantity > 0) {
+      if (item && action.payload.quantity > 0 && action.payload.quantity <= item.stock) {
         item.quantity = action.payload.quantity;
       }
     },

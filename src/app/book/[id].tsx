@@ -29,7 +29,13 @@ export default function BookDetailsScreen() {
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector(state => state.cart.items);
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+
   const { data: book, isLoading, isError, refetch } = useGetBookDetailsQuery(id);
+
+  // Check stock limits
+  const currentCartItem = cartItems.find(item => item.id === id);
+  const quantityInCart = currentCartItem ? currentCartItem.quantity : 0;
+  const isMaxStockReached = book ? quantityInCart >= book.stock : false;
 
   // Animation and modal states
   const [isAnimating, setIsAnimating] = useState(false);
@@ -134,13 +140,15 @@ export default function BookDetailsScreen() {
           <View>
             <BookPrice price={book.price} size="lg" />
             <Text style={styles.stockText}>
-              {book.stock > 0 ? `${book.stock} in stock` : 'Out of stock'}
+              {book.stock > 0 
+                ? (isMaxStockReached ? `Limit reached (${book.stock} max)` : `${book.stock} in stock`) 
+                : 'Out of stock'}
             </Text>
           </View>
           <PrimaryButton
-            title="Add to Cart"
+            title={isMaxStockReached ? "Max in Cart" : "Add to Cart"}
             onPress={handleAddToCart}
-            disabled={book.stock === 0 || isAnimating}
+            disabled={book.stock === 0 || isMaxStockReached || isAnimating}
             style={styles.addButton}
           />
         </View>

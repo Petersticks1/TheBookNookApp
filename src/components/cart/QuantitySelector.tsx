@@ -8,9 +8,10 @@ interface QuantitySelectorProps {
   quantity: number;
   onIncrement: () => void;
   onDecrement: () => void;
+  maxQuantity?: number;
 }
 
-export const QuantitySelector = ({ quantity, onIncrement, onDecrement }: QuantitySelectorProps) => {
+export const QuantitySelector = ({ quantity, onIncrement, onDecrement, maxQuantity }: QuantitySelectorProps) => {
   const { colors } = useTheme();
   const styles = React.useMemo(() => getStyles(colors), [colors]);
   return (
@@ -27,12 +28,13 @@ export const QuantitySelector = ({ quantity, onIncrement, onDecrement }: Quantit
       <Text style={styles.quantity}>{quantity}</Text>
 
       <TouchableOpacity
-        style={styles.button}
+        style={[styles.button, quantity >= (maxQuantity || Infinity) && styles.disabledButton]}
         onPress={onIncrement}
+        disabled={quantity >= (maxQuantity || Infinity)}
         accessibilityRole="button"
         accessibilityLabel="Increase quantity"
       >
-        <Text style={styles.buttonText}>+</Text>
+        <Text style={[styles.buttonText, quantity >= (maxQuantity || Infinity) && styles.disabledText]}>+</Text>
       </TouchableOpacity>
     </View>
   );
@@ -64,5 +66,11 @@ const getStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.semiBold,
     color: colors.text.primary,
+  },
+  disabledButton: {
+    backgroundColor: colors.border,
+  },
+  disabledText: {
+    color: colors.text.light,
   },
 });

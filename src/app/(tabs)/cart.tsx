@@ -47,7 +47,11 @@ export default function CartScreen() {
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContainer}
         renderItem={({ item }) => (
-          <View style={styles.cartItem}>
+          <TouchableOpacity 
+            style={styles.cartItem}
+            activeOpacity={0.8}
+            onPress={() => router.push(`/book/${item.id}` as any)}
+          >
             <Image source={item.image} style={styles.image} contentFit="cover" />
 
             <View style={styles.itemDetails}>
@@ -59,6 +63,7 @@ export default function CartScreen() {
                   quantity={item.quantity}
                   onIncrement={() => handleIncrement(item.id, item.quantity)}
                   onDecrement={() => handleDecrement(item.id, item.quantity)}
+                  maxQuantity={item.stock}
                 />
 
                 <TouchableOpacity onPress={() => handleRemove(item.id)} style={styles.removeBtn}>
@@ -66,7 +71,7 @@ export default function CartScreen() {
                 </TouchableOpacity>
               </View>
             </View>
-          </View>
+          </TouchableOpacity>
         )}
       />
 
