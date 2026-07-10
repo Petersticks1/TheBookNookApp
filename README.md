@@ -4,32 +4,33 @@ A production-grade mobile bookstore application built for the Bumpa Mobile Engin
 
 ## Features & Screens
 
-- **Home Screen**: Browse recommended books with lazy-loaded infinite scrolling.
-- **Search Screen**: Real-time debounced search for authors and book titles.
-- **Book Details**: Deep-dive into a specific book, showcasing an animated "Add to Cart" interaction using Reanimated v4.
-- **Cart Screen**: Manage quantities and observe pure-math derivation of subtotal.
-- **Checkout**: Simulated checkout form with data validation and an animated success completion state.
+- **Home Screen**: Browse recommended books with lazy-loaded infinite scrolling powered by RTK Query cache merging.
+- **Search Screen**: Real-time search for authors and book titles.
+- **Book Details**: Deep-dive into a specific book's details.
+- **Cart Screen**: Manage quantities and observe pure-math derivation of the subtotal.
+- **Checkout**: Simulated checkout form to complete the purchase flow.
 
 ## Architectural Choices
 
-This project explicitly adheres to Clean Architecture principles.
+This project uses a scalable and maintainable architecture tailored for React Native.
 
-### 1. State Management: Redux Toolkit over Context API
-The assessment brief suggests Context for simple states but recommends Redux for scalability. Given that a shopping cart inherently requires pure mathematical derivation (subtotals) and cross-cutting global state mutations (modifying quantity deep within a list, reading counts in a tab bar badge), **Redux Toolkit** was chosen. The logic is strictly encapsulated in a pure slice (`cartSlice.ts`), easily testable without UI rendering.
+### 1. Navigation: Expo Router
+The application uses **Expo Router** (App Router paradigm) for file-based routing. The folder structure strictly separates navigational contexts (e.g., `(tabs)`, `(entry)`).
 
-### 2. Networking: Open Library API & Deterministic Mocking
-The **Open Library API** was chosen via **RTK Query** (`fetchBaseQuery`). It is free, unauthenticated, and robust.
-Because community-driven APIs often miss fields like `price` or `rating`, a deterministic mocking function was written in the RTK `transformResponse` mapper. It mathematically seeds a mock price and rating from the book's string ID. This defensive mapping ensures the exact same book *always* yields the exact same price across every session. The UI never touches raw, unpredictable API data.
+### 2. State Management: Redux Toolkit & Context API
+- **Redux Toolkit**: Chosen for complex, global state mutations. The shopping cart logic is strictly encapsulated in a pure slice (`cartSlice.ts`), which calculates subtotals deterministically.
+- **Context API**: A lightweight `ThemeContext` is used to provide application-wide theming (colors and variables), demonstrating an understanding of when to use Context vs. Redux.
 
-### 3. Styling: React Native StyleSheet over NativeWind
-As per the strict tech stack guidelines, no utility-CSS libraries were used. Instead, a scalable Design System was built under `src/theme/` (`colors.ts`, `spacing.ts`, `typography.ts`). This ensures visual consistency and prepares the application for potential Dark Mode support without requiring a complete rewrite.
+### 3. Networking: Open Library API & RTK Query
+The **Open Library API** was chosen and integrated via **RTK Query** (`fetchBaseQuery` in `booksApi.ts`).
+- **Deterministic Mocking**: Because community-driven APIs often miss fields like `price` or `rating`, a deterministic mocking function was written in the RTK `transformResponse` mapper. It mathematically seeds a mock price and rating from the book's string ID, ensuring consistent data across sessions.
+- **Infinite Scrolling**: The API slice implements cache merging (`merge` and `serializeQueryArgs`) to seamlessly handle paginated responses for the Home and Search lists.
 
-### 4. Animations: Reanimated v4
-Subtle, meaningful micro-interactions were prioritized over distracting ones:
-- **Book Cards** lightly scale down on touch.
-- **Add to Cart** uses a flying clone overlay that scales and fades to the header.
-- **Cart Badge** features a spring bounce whenever state changes.
-- **Checkout Success** scales in a custom success badge locally rather than navigating to a new bloated screen.
+### 4. Styling: React Native StyleSheet & Theming
+No utility-CSS libraries (like NativeWind) are heavily relied upon. Instead, a scalable Design System was built using React Native's `StyleSheet`. Components dynamically consume theme colors via `ThemeContext`, which prepares the application for full Dark Mode support without requiring a complete rewrite. (A basic `global.css` is also present for root web/font definitions).
+
+### 5. Animations: Reanimated v4
+Subtle, meaningful micro-interactions are implemented using **React Native Reanimated v4** (`react-native-reanimated`).
 
 ## Setup Instructions
 
@@ -51,6 +52,4 @@ npm test
 - Pure Redux reducers (`cartSlice`)
 - Critical UI components (`BookPrice`, `QuantitySelector`)
 
-## Known Limitations / Future Improvements
-- **Offline Support**: While RTK Query handles basic caching, a full offline-first approach (like Redux Persist) would be ideal for a production Cart.
-- **Authors API**: Open Library returns author keys rather than full names in the work details endpoint. Given more time, an aggregate query combining Work + Author endpoints would improve data fidelity.
+
