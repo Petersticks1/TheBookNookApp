@@ -140,13 +140,11 @@ export default function BookDetailsScreen() {
           <View>
             <BookPrice price={book.price} size="lg" />
             <Text style={styles.stockText}>
-              {book.stock > 0 
-                ? (isMaxStockReached ? `Limit reached (${book.stock} max)` : `${book.stock} in stock`) 
-                : 'Out of stock'}
+              {book.stock > 0 && !isMaxStockReached ? `${book.stock} in stock` : 'Out of stock'}
             </Text>
           </View>
           <PrimaryButton
-            title={isMaxStockReached ? "Max in Cart" : "Add to Cart"}
+            title={book.stock > 0 && !isMaxStockReached ? "Add to Cart" : "Out of Stock"}
             onPress={handleAddToCart}
             disabled={book.stock === 0 || isMaxStockReached || isAnimating}
             style={styles.addButton}
