@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import cartReducer from '../../src/redux/slices/cartSlice';
 import CheckoutScreen from '../../src/app/checkout';
+import { AppThemeProvider } from '../../src/context/ThemeContext';
 
 // Mock Expo Router
 jest.mock('expo-router', () => ({
@@ -57,7 +58,9 @@ describe('Checkout Component', () => {
     const store = createTestStore();
     const { getByText, getByPlaceholderText, queryByText } = render(
       <Provider store={store}>
-        <CheckoutScreen />
+        <AppThemeProvider>
+          <CheckoutScreen />
+        </AppThemeProvider>
       </Provider>
     );
 
@@ -78,7 +81,9 @@ describe('Checkout Component', () => {
     const store = createTestStore();
     const { getByText, getByPlaceholderText, queryByText } = render(
       <Provider store={store}>
-        <CheckoutScreen />
+        <AppThemeProvider>
+          <CheckoutScreen />
+        </AppThemeProvider>
       </Provider>
     );
 

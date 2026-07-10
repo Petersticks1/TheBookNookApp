@@ -41,8 +41,10 @@ describe('booksApi', () => {
 
     const fetchResponse = {
       ok: true,
+      status: 200,
       json: async () => mockResponse,
       clone: function() { return this; },
+      headers: { get: () => 'application/json', forEach: () => {} },
     };
     (global.fetch as jest.Mock).mockResolvedValueOnce(fetchResponse);
 
@@ -68,6 +70,7 @@ describe('booksApi', () => {
       status: 500,
       json: async () => ({ error: 'Internal Server Error' }),
       clone: function() { return this; },
+      headers: { get: () => 'application/json', forEach: () => {} },
     };
     (global.fetch as jest.Mock).mockResolvedValueOnce(errorResponse);
 
