@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Dimensions, Modal, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { Image } from 'expo-image';
-import Animated, { 
-  useSharedValue, 
-  useAnimatedStyle, 
-  withTiming, 
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
   runOnJS,
   Easing
 } from 'react-native-reanimated';
@@ -13,7 +13,8 @@ import { useGetBookDetailsQuery } from '@/redux/api/booksApi';
 import { useAppDispatch } from '@/redux/hooks';
 import { addToCart } from '@/redux/slices/cartSlice';
 import { LoadingView, ErrorView, BookPrice, Rating, PrimaryButton } from '@/components/common';
-import { colors, spacing, radius, typography } from '@/theme';
+import { colors, spacing, radius, typography } from '@/constants/theme';
+import { Iconify } from 'react-native-iconify';
 
 const { width, height } = Dimensions.get('window');
 
@@ -22,9 +23,10 @@ export default function BookDetailsScreen() {
   const dispatch = useAppDispatch();
   const { data: book, isLoading, isError, refetch } = useGetBookDetailsQuery(id);
 
-  // Animation states
+  // Animation and modal states
   const [isAnimating, setIsAnimating] = useState(false);
-  
+  const [isPreviewVisible, setIsPreviewVisible] = useState(false);
+
   // Reanimated values for flying image
   const flyX = useSharedValue(0);
   const flyY = useSharedValue(0);
@@ -47,7 +49,7 @@ export default function BookDetailsScreen() {
 
   const handleAddToCart = () => {
     if (isAnimating) return;
-    
+
     // Start animation
     setIsAnimating(true);
     flyOpacity.value = 1;
@@ -58,9 +60,9 @@ export default function BookDetailsScreen() {
     // Dispatch immediately so the badge updates and bounces
     dispatch(addToCart(book));
 
-    // Fly to top right (approximate cart icon position in header)
-    flyX.value = withTiming(width / 2 - 40, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
-    flyY.value = withTiming(-height / 2 + 50, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
+    // Fly to bottom right (approximate cart icon position in tab bar)
+    flyX.value = withTiming(width / 2 + 100, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
+    flyY.value = withTiming(height / 1.5, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
     flyScale.value = withTiming(0.1, { duration: 600 });
     flyOpacity.value = withTiming(0, { duration: 600 }, (finished) => {
       if (finished) {
@@ -74,16 +76,18 @@ export default function BookDetailsScreen() {
     <View style={styles.container}>
       <Stack.Screen options={{ title: book.title }} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        
+
         <View style={styles.header}>
           <View style={styles.imageContainer}>
-            <Image
-              source={book.image}
-              style={styles.image}
-              contentFit="cover"
-              transition={300}
-            />
-            
+            <TouchableOpacity onPress={() => setIsPreviewVisible(true)} activeOpacity={0.9}>
+              <Image
+                source={book.image}
+                style={styles.image}
+                contentFit="cover"
+                transition={300}
+              />
+            </TouchableOpacity>
+
             {/* Flying Image Clone */}
             {isAnimating && (
               <Animated.View style={[styles.flyingImageWrapper, flyingImageStyle]} pointerEvents="none">
@@ -111,9 +115,9 @@ export default function BookDetailsScreen() {
               {book.stock > 0 ? `${book.stock} in stock` : 'Out of stock'}
             </Text>
           </View>
-          <PrimaryButton 
-            title="Add to Cart" 
-            onPress={handleAddToCart} 
+          <PrimaryButton
+            title="Add to Cart"
+            onPress={handleAddToCart}
             disabled={book.stock === 0 || isAnimating}
             style={styles.addButton}
           />
@@ -124,6 +128,31 @@ export default function BookDetailsScreen() {
           <Text style={styles.description}>{book.description}</Text>
         </View>
       </ScrollView>
+
+      <Modal
+        visible={isPreviewVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setIsPreviewVisible(false)}
+      >
+        <TouchableOpacity 
+          style={styles.modalBackground} 
+          activeOpacity={1} 
+          onPress={() => setIsPreviewVisible(false)}
+        >
+          <TouchableOpacity 
+            style={styles.closeButton} 
+            onPress={() => setIsPreviewVisible(false)}
+          >
+            <Iconify icon="mdi:close" size={32} color="#fff" />
+          </TouchableOpacity>
+          <Image
+            source={book.image}
+            style={styles.modalImage}
+            contentFit="contain"
+          />
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
@@ -231,5 +260,22 @@ const styles = StyleSheet.create({
     fontSize: typography.sizes.md,
     color: colors.text.secondary,
     lineHeight: 24,
+  },
+  modalBackground: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalImage: {
+    width: '90%',
+    height: '80%',
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    zIndex: 10,
+    padding: spacing.sm,
   },
 });

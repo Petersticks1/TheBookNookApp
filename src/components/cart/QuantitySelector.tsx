@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { colors, spacing, radius, typography } from '@/theme';
+import { colors, spacing, radius, typography } from '@/constants/theme';
 
 interface QuantitySelectorProps {
   quantity: number;
@@ -11,19 +11,19 @@ interface QuantitySelectorProps {
 export const QuantitySelector = ({ quantity, onIncrement, onDecrement }: QuantitySelectorProps) => {
   return (
     <View style={styles.container}>
-      <TouchableOpacity 
-        style={styles.button} 
+      <TouchableOpacity
+        style={styles.button}
         onPress={onDecrement}
         accessibilityRole="button"
         accessibilityLabel="Decrease quantity"
       >
         <Text style={styles.buttonText}>-</Text>
       </TouchableOpacity>
-      
+
       <Text style={styles.quantity}>{quantity}</Text>
-      
-      <TouchableOpacity 
-        style={styles.button} 
+
+      <TouchableOpacity
+        style={styles.button}
         onPress={onIncrement}
         accessibilityRole="button"
         accessibilityLabel="Increase quantity"

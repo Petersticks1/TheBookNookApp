@@ -6,13 +6,13 @@ import { useAppSelector, useAppDispatch } from '@/redux/hooks';
 import { removeFromCart, updateQuantity } from '@/redux/slices/cartSlice';
 import { EmptyView, PrimaryButton, BookPrice } from '@/components/common';
 import { QuantitySelector } from '@/components/cart/QuantitySelector';
-import { colors, spacing, radius, typography } from '@/theme';
+import { colors, spacing, radius, typography } from '@/constants/theme';
 
 export default function CartScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector(state => state.cart.items);
-  
+
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   const handleIncrement = (id: string, current: number) => {
@@ -44,18 +44,18 @@ export default function CartScreen() {
         renderItem={({ item }) => (
           <View style={styles.cartItem}>
             <Image source={item.image} style={styles.image} contentFit="cover" />
-            
+
             <View style={styles.itemDetails}>
               <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
               <BookPrice price={item.price} />
-              
+
               <View style={styles.actionsRow}>
-                <QuantitySelector 
+                <QuantitySelector
                   quantity={item.quantity}
                   onIncrement={() => handleIncrement(item.id, item.quantity)}
                   onDecrement={() => handleDecrement(item.id, item.quantity)}
                 />
-                
+
                 <TouchableOpacity onPress={() => handleRemove(item.id)} style={styles.removeBtn}>
                   <Text style={styles.removeText}>Remove</Text>
                 </TouchableOpacity>
@@ -70,9 +70,9 @@ export default function CartScreen() {
           <Text style={styles.totalLabel}>Subtotal</Text>
           <BookPrice price={subtotal} size="lg" />
         </View>
-        <PrimaryButton 
-          title="Proceed to Checkout" 
-          onPress={() => router.push('/checkout')} 
+        <PrimaryButton
+          title="Proceed to Checkout"
+          onPress={() => router.push('/checkout')}
         />
       </View>
     </View>

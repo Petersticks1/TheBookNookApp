@@ -6,12 +6,12 @@ import { useAppDispatch } from '@/redux/hooks';
 import { clearCart } from '@/redux/slices/cartSlice';
 import { Iconify } from 'react-native-iconify';
 import { PrimaryButton } from '@/components/common';
-import { colors, spacing, radius, typography } from '@/theme';
+import { colors, spacing, radius, typography } from '@/constants/theme';
 
 export default function CheckoutScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  
+
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [card, setCard] = useState('');
@@ -73,7 +73,7 @@ export default function CheckoutScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: 'Checkout' }} />
-      
+
       <Text style={styles.sectionTitle}>Shipping Details</Text>
       <TextInput
         style={styles.input}
@@ -101,9 +101,9 @@ export default function CheckoutScreen() {
       />
 
       <View style={styles.buttonContainer}>
-        <PrimaryButton 
-          title="Place Order" 
-          onPress={handleCheckout} 
+        <PrimaryButton
+          title="Place Order"
+          onPress={handleCheckout}
           loading={loading}
         />
       </View>

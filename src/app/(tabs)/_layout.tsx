@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { useColorScheme } from 'react-native';
-import { colors } from '@/theme';
+import { colors } from '@/constants/theme';
 import { useAppSelector } from '@/redux/hooks';
 import { CartBadge } from '@/components/common';
 import { Text } from 'react-native';

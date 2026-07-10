@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, StyleSheet, View, StyleProp, ViewStyle } from 'react-native';
-import { colors, typography } from '@/theme';
+import { colors, typography } from '@/constants/theme';
 
 interface BookPriceProps {
   price: number;

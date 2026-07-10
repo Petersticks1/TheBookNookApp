@@ -3,12 +3,12 @@ import { View, FlatList, StyleSheet } from 'react-native';
 import { useSearchBooksQuery } from '@/redux/api/booksApi';
 import { BookCard } from '@/components/books/BookCard';
 import { LoadingView, ErrorView, EmptyView } from '@/components/common';
-import { colors } from '@/theme';
+import { colors } from '@/constants/theme';
 
 export default function HomeScreen() {
   const [page, setPage] = useState(1);
   const limit = 20;
-  
+
   // For home screen, we'll fetch a default query like 'bestsellers' or 'fiction'
   const { data, isLoading, isError, error, refetch, isFetching } = useSearchBooksQuery({
     query: 'fiction',

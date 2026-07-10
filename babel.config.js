@@ -13,7 +13,8 @@ module.exports = function (api) {
             'mdi:star',
             'mdi:trash-can-outline',
             'mdi:check',
-            'mdi:cart-plus'
+            'mdi:cart-plus',
+            'mdi:close'
           ],
         },
       ],

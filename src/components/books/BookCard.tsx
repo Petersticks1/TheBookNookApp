@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
 import { Book } from '@/types';
-import { colors, spacing, radius, typography } from '@/theme';
+import { colors, spacing, radius, typography } from '@/constants/theme';
 import { BookPrice, Rating } from '@/components/common';
 import { Iconify } from 'react-native-iconify';
 import { useAppDispatch } from '@/redux/hooks';
@@ -35,7 +35,7 @@ export const BookCard = ({ book }: BookCardProps) => {
 
   const dispatch = useAppDispatch();
   const [isAnimating, setIsAnimating] = React.useState(false);
-  
+
   const flyX = useSharedValue(0);
   const flyY = useSharedValue(0);
   const flyScale = useSharedValue(1);
@@ -50,9 +50,11 @@ export const BookCard = ({ book }: BookCardProps) => {
     opacity: flyOpacity.value,
   }));
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e: any) => {
     if (isAnimating) return;
-    
+
+    const { pageY } = e.nativeEvent;
+
     setIsAnimating(true);
     flyOpacity.value = 1;
     flyX.value = 0;
@@ -61,9 +63,11 @@ export const BookCard = ({ book }: BookCardProps) => {
 
     dispatch(addToCart(book));
 
-    // Fly towards top right (cart icon)
+    // Fly towards bottom right (cart icon in tab bar)
+    // We calculate the exact vertical distance needed by using the touch event's pageY
+    const travelY = height - pageY + 20;
     flyX.value = withTiming(width - 120, { duration: 600 });
-    flyY.value = withTiming(-height + 100, { duration: 600 });
+    flyY.value = withTiming(travelY, { duration: 600 });
     flyScale.value = withTiming(0.1, { duration: 600 });
     flyOpacity.value = withTiming(0, { duration: 600 }, (finished) => {
       if (finished) {
@@ -107,8 +111,8 @@ export const BookCard = ({ book }: BookCardProps) => {
           <Rating rating={book.rating} reviewCount={book.reviewCount} />
           <View style={styles.footer}>
             <BookPrice price={book.price} />
-            <TouchableOpacity 
-              onPress={handleAddToCart} 
+            <TouchableOpacity
+              onPress={(e) => handleAddToCart(e)}
               style={styles.cartButton}
               accessibilityLabel={`Add ${book.title} to cart`}
             >

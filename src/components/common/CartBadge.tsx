@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence } from 'react-native-reanimated';
-import { colors, typography } from '@/theme';
+import Animated, { useSharedValue, useAnimatedStyle, withSpring, withSequence, withTiming } from 'react-native-reanimated';
+import { colors, typography } from '@/constants/theme';
 
 interface CartBadgeProps {
   count: number;
@@ -9,19 +9,28 @@ interface CartBadgeProps {
 
 export const CartBadge = ({ count }: CartBadgeProps) => {
   const scale = useSharedValue(1);
+  const opacity = useSharedValue(1);
 
   useEffect(() => {
     if (count > 0) {
+      // Exaggerated bounce
       scale.value = withSequence(
-        withSpring(1.5, { damping: 2, stiffness: 80 }),
-        withSpring(1, { damping: 2, stiffness: 80 })
+        withTiming(1.4, { duration: 100 }),
+        withSpring(1, { damping: 4, stiffness: 200 })
+      );
+
+      // Blink effect
+      opacity.value = withSequence(
+        withTiming(0.3, { duration: 100 }),
+        withTiming(1, { duration: 200 })
       );
     }
-  }, [count, scale]);
+  }, [count, scale, opacity]);
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
       transform: [{ scale: scale.value }],
+      opacity: opacity.value,
     };
   });
 

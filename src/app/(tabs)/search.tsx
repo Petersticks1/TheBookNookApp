@@ -3,7 +3,7 @@ import { View, FlatList, TextInput, StyleSheet } from 'react-native';
 import { useLazySearchBooksQuery } from '@/redux/api/booksApi';
 import { BookCard } from '@/components/books/BookCard';
 import { LoadingView, ErrorView, EmptyView } from '@/components/common';
-import { colors, spacing, radius, typography } from '@/theme';
+import { colors, spacing, radius, typography } from '@/constants/theme';
 
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
