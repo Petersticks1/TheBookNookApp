@@ -29,17 +29,24 @@ export default function WelcomeScreen() {
     const fadeAppearsValue = useSharedValue(0);
 
     useEffect(() => {
-        // Start book opening animation after a small delay
-        bookOpenValue.value = withDelay(
-            500,
-            withTiming(1, { duration: 1200, easing: Easing.bezier(0.25, 0.1, 0.25, 1) })
-        );
+        // Wait for the navigation transition and layout to finish before starting animations
+        const timeout = setTimeout(() => {
+            requestAnimationFrame(() => {
+                // Start book opening animation after a small delay
+                bookOpenValue.value = withDelay(
+                    300,
+                    withTiming(1, { duration: 1200, easing: Easing.bezier(0.25, 0.1, 0.25, 1) })
+                );
 
-        // Fade in the content and button
-        fadeAppearsValue.value = withDelay(
-            1200,
-            withTiming(1, { duration: 800 })
-        );
+                // Fade in the content and button
+                fadeAppearsValue.value = withDelay(
+                    1000,
+                    withTiming(1, { duration: 800 })
+                );
+            });
+        }, 400);
+
+        return () => clearTimeout(timeout);
     }, []);
 
     const frontCoverStyle = useAnimatedStyle(() => {

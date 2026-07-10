@@ -30,9 +30,11 @@ function RootLayoutNav() {
   return (
     <ThemeProvider value={customTheme}>
       <Stack>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(entry)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="book/[id]" options={{ presentation: 'card', title: 'Book Details' }} />
+        <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
       </Stack>
     </ThemeProvider>
   );
