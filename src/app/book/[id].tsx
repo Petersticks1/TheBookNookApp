@@ -19,7 +19,7 @@ import { Iconify } from 'react-native-iconify';
 const { width, height } = Dimensions.get('window');
 
 export default function BookDetailsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, author } = useLocalSearchParams<{ id: string; author?: string }>();
   const dispatch = useAppDispatch();
   const { data: book, isLoading, isError, refetch } = useGetBookDetailsQuery(id);
 
@@ -46,6 +46,8 @@ export default function BookDetailsScreen() {
 
   if (isLoading) return <LoadingView />;
   if (isError || !book) return <ErrorView onRetry={refetch} />;
+
+  const displayAuthor = author && author !== 'Unknown Author' ? author : book.author;
 
   const handleAddToCart = () => {
     if (isAnimating) return;
@@ -98,7 +100,7 @@ export default function BookDetailsScreen() {
 
           <View style={styles.headerInfo}>
             <Text style={styles.title}>{book.title}</Text>
-            <Text style={styles.author}>{book.author}</Text>
+            <Text style={styles.author}>{displayAuthor}</Text>
             <View style={styles.ratingWrapper}>
               <Rating rating={book.rating} reviewCount={book.reviewCount} />
             </View>

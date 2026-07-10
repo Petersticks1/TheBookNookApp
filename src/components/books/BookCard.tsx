@@ -77,7 +77,10 @@ export const BookCard = ({ book }: BookCardProps) => {
   };
 
   const handlePress = () => {
-    router.push(`/book/${book.id}`);
+    router.push({
+      pathname: '/book/[id]',
+      params: { id: book.id, author: book.author }
+    });
   };
 
   return (
