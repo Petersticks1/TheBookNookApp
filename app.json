@@ -8,7 +8,11 @@
     "scheme": "booknook",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/images/bookNook-icon.png"
+      "icon": "./assets/images/bookNook-icon.png",
+      "bundleIdentifier": "com.psticks.booknook",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "icon": "./assets/images/bookNook-icon.png",
