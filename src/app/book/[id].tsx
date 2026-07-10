@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions, Modal, TouchableOpacity } from 'react-native';
-import { useLocalSearchParams, Stack } from 'expo-router';
+import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { Image } from 'expo-image';
 import Animated, {
   useSharedValue,
@@ -10,9 +10,9 @@ import Animated, {
   Easing
 } from 'react-native-reanimated';
 import { useGetBookDetailsQuery } from '@/redux/api/booksApi';
-import { useAppDispatch } from '@/redux/hooks';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { addToCart } from '@/redux/slices/cartSlice';
-import { LoadingView, ErrorView, BookPrice, Rating, PrimaryButton } from '@/components/common';
+import { LoadingView, ErrorView, BookPrice, Rating, PrimaryButton, CartBadge } from '@/components/common';
 import { spacing, radius, typography } from '@/constants/theme';
 import { useTheme } from '@/context/ThemeContext';
 import { ThemeColors } from '@/constants/theme/colors';
@@ -25,7 +25,10 @@ export default function BookDetailsScreen() {
   const styles = React.useMemo(() => getStyles(colors), [colors]);
 
   const { id, author } = useLocalSearchParams<{ id: string; author?: string }>();
+  const router = useRouter();
   const dispatch = useAppDispatch();
+  const cartItems = useAppSelector(state => state.cart.items);
+  const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const { data: book, isLoading, isError, refetch } = useGetBookDetailsQuery(id);
 
   // Animation and modal states
@@ -67,9 +70,9 @@ export default function BookDetailsScreen() {
     // Dispatch immediately so the badge updates and bounces
     dispatch(addToCart(book));
 
-    // Fly to bottom right (approximate cart icon position in tab bar)
-    flyX.value = withTiming(width / 2 + 100, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
-    flyY.value = withTiming(height / 1.5, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
+    // Fly to FAB at bottom right
+    flyX.value = withTiming(width - 70, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
+    flyY.value = withTiming(height - 100, { duration: 600, easing: Easing.bezier(0.25, 0.1, 0.25, 1) });
     flyScale.value = withTiming(0.1, { duration: 600 });
     flyOpacity.value = withTiming(0, { duration: 600 }, (finished) => {
       if (finished) {
@@ -149,6 +152,17 @@ export default function BookDetailsScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      {(cartCount > 0 || isAnimating) && (
+        <TouchableOpacity
+          style={styles.fab}
+          activeOpacity={0.8}
+          onPress={() => router.push('/cart')}
+        >
+          <Iconify icon="mdi:cart" size={24} color={colors.text.inverse} />
+          <CartBadge count={cartCount} />
+        </TouchableOpacity>
+      )}
 
       <Modal
         visible={isPreviewVisible}
@@ -312,5 +326,22 @@ const getStyles = (colors: ThemeColors) => StyleSheet.create({
     right: 20,
     zIndex: 10,
     padding: spacing.sm,
+  },
+  fab: {
+    position: 'absolute',
+    bottom: 40,
+    right: 20,
+    backgroundColor: colors.primary,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+    zIndex: 50,
   },
 });

@@ -51,8 +51,8 @@ export const CartBadge = ({ count }: CartBadgeProps) => {
 const getStyles = (colors: ThemeColors) => StyleSheet.create({
   badge: {
     position: 'absolute',
-    top: -8,
-    right: -10,
+    top: -4,
+    right: -4,
     backgroundColor: colors.error,
     borderRadius: 10,
     minWidth: 20,
