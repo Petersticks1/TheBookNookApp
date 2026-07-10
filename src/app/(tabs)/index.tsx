@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import { View, FlatList, StyleSheet, ActivityIndicator } from 'react-native';
 import { useSearchBooksQuery } from '@/redux/api/booksApi';
 import { BookCard } from '@/components/books/BookCard';
 import { LoadingView, ErrorView, EmptyView } from '@/components/common';
@@ -35,7 +35,7 @@ export default function HomeScreen() {
     <View style={styles.container}>
       <FlatList
         data={data?.docs || []}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item, index) => `${item.id}-${index}`}
         renderItem={({ item }) => <BookCard book={item} />}
         contentContainerStyle={styles.listContainer}
         onEndReached={handleLoadMore}
@@ -44,6 +44,13 @@ export default function HomeScreen() {
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={5}
+        ListFooterComponent={() => 
+          isFetching && page > 1 ? (
+            <View style={styles.footerLoader}>
+              <ActivityIndicator size="small" color={colors.primary} />
+            </View>
+          ) : null
+        }
       />
     </View>
   );
@@ -56,5 +63,9 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingVertical: 16,
+  },
+  footerLoader: {
+    paddingVertical: 16,
+    alignItems: 'center',
   },
 });

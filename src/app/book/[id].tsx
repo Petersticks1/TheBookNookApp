@@ -127,7 +127,9 @@ export default function BookDetailsScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Description</Text>
-          <Text style={styles.description}>{book.description}</Text>
+          <Text style={styles.description}>
+            {book.description ? book.description.split(/----------|\*\*Contains\*\*/i)[0].trim() : 'No description available.'}
+          </Text>
         </View>
       </ScrollView>
 

@@ -14,7 +14,8 @@ module.exports = function (api) {
             'mdi:trash-can-outline',
             'mdi:check',
             'mdi:cart-plus',
-            'mdi:close'
+            'mdi:close',
+            'mdi:book-open-page-variant'
           ],
         },
       ],

@@ -52,7 +52,7 @@ export default function SearchScreen() {
       ) : (
         <FlatList
           data={data?.docs || []}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item, index) => `${item.id}-${index}`}
           renderItem={({ item }) => <BookCard book={item} />}
           contentContainerStyle={styles.listContainer}
           onEndReached={handleLoadMore}
