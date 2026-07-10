@@ -29,7 +29,7 @@ module.exports = function (api) {
         'module-resolver',
         {
           alias: {
-            'react-native-linear-gradient': 'expo-linear-gradient',
+            'react-native-linear-gradient': './src/components/common/LinearGradientWrapper',
           },
         },
       ],

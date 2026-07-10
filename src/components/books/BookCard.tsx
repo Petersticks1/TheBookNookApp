@@ -105,18 +105,18 @@ export const BookCard = React.memo(({ book }: BookCardProps) => {
           {book.image ? (
             <>
               {loading && (
-                <View style={StyleSheet.absoluteFillObject}>
+                <View style={[StyleSheet.absoluteFillObject, { overflow: 'hidden', borderRadius: radius.sm, zIndex: 1 }]}>
                   <SkeletonPlaceholder 
                     backgroundColor={theme === 'dark' ? colors.border : '#E5E7EB'} 
                     highlightColor={theme === 'dark' ? colors.surface : '#F3F4F6'}
                   >
-                    <SkeletonPlaceholder.Item width={80} height={120} borderRadius={radius.sm} />
+                    <SkeletonPlaceholder.Item width={80} height={120} />
                   </SkeletonPlaceholder>
                 </View>
               )}
               <Image
                 source={book.image}
-                style={[styles.image, { opacity: loading ? 0 : 1 }]}
+                style={[styles.image, loading ? { opacity: 0, position: 'absolute' } : { opacity: 1 }]}
                 contentFit="cover"
                 transition={300}
                 onLoadEnd={() => setLoading(false)}
@@ -181,6 +181,7 @@ const getStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: radius.sm,
     backgroundColor: colors.border,
     zIndex: 2,
+    overflow: 'hidden',
   },
   image: {
     width: '100%',

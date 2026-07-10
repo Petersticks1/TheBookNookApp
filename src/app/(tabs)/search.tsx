@@ -50,6 +50,7 @@ export default function SearchScreen() {
         <TextInput
           style={styles.searchInput}
           placeholder="Search for books, authors..."
+          placeholderTextColor={colors.text.secondary}
           value={query}
           onChangeText={setQuery}
           clearButtonMode="while-editing"
