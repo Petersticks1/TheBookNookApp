@@ -16,7 +16,8 @@
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/bookNook-icon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.psticks.booknook"
     },
     "web": {
       "output": "static",

@@ -14,12 +14,21 @@ const createTestStore = () =>
 describe('booksApi', () => {
   let store: ReturnType<typeof createTestStore>;
 
+  beforeAll(() => {
+    jest.useFakeTimers();
+  });
+
+  afterAll(() => {
+    jest.useRealTimers();
+  });
+
   beforeEach(() => {
     store = createTestStore();
     global.fetch = jest.fn();
   });
 
   afterEach(() => {
+    jest.clearAllTimers();
     jest.resetAllMocks();
     store.dispatch(booksApi.util.resetApiState());
   });
@@ -43,6 +52,7 @@ describe('booksApi', () => {
       ok: true,
       status: 200,
       json: async () => mockResponse,
+      text: async () => JSON.stringify(mockResponse),
       clone: function() { return this; },
       headers: { get: () => 'application/json', forEach: () => {} },
     };
@@ -51,6 +61,10 @@ describe('booksApi', () => {
     const action = await store.dispatch(
       booksApi.endpoints.searchBooks.initiate({ query: 'test', page: 1, limit: 10 })
     );
+
+    if (action.status === 'rejected') {
+      console.log('Action rejected:', JSON.stringify(action, null, 2));
+    }
 
     expect(action.status).toBe('fulfilled');
     expect(action.data?.numFound).toBe(1);
@@ -69,6 +83,7 @@ describe('booksApi', () => {
       ok: false,
       status: 500,
       json: async () => ({ error: 'Internal Server Error' }),
+      text: async () => JSON.stringify({ error: 'Internal Server Error' }),
       clone: function() { return this; },
       headers: { get: () => 'application/json', forEach: () => {} },
     };

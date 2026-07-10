@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, fireEvent, waitFor, act } from '@testing-library/react-native';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import cartReducer from '../../src/redux/slices/cartSlice';
@@ -12,6 +12,7 @@ jest.mock('expo-router', () => ({
     back: jest.fn(),
     push: jest.fn(),
     replace: jest.fn(),
+    dismissAll: jest.fn(),
   }),
   Stack: {
     Screen: () => null,
@@ -64,16 +65,15 @@ describe('Checkout Component', () => {
       </Provider>
     );
 
-    // Initial state: no errors
-    expect(queryByText('Name is required')).toBeNull();
+    // Mock Alert
+    jest.spyOn(require('react-native').Alert, 'alert');
 
     // Submit form without filling fields
     fireEvent.press(getByText('Place Order'));
 
-    // Errors should appear
+    // Errors should appear as an alert
     await waitFor(() => {
-      expect(getByText('Name is required')).toBeTruthy();
-      expect(getByText('Address is required')).toBeTruthy();
+      expect(require('react-native').Alert.alert).toHaveBeenCalledWith('Missing Fields', 'Please fill in all checkout details.');
     });
   });
 
@@ -87,16 +87,29 @@ describe('Checkout Component', () => {
       </Provider>
     );
 
+    jest.useFakeTimers();
+    
     // Fill the form
     fireEvent.changeText(getByPlaceholderText('Full Name'), 'John Doe');
     fireEvent.changeText(getByPlaceholderText('Shipping Address'), '123 Test St');
+    fireEvent.changeText(getByPlaceholderText('Card Number'), '1234123412341234'); // Added card number since it's required
 
     // Submit
     fireEvent.press(getByText('Place Order'));
 
-    // Wait for success screen
-    await waitFor(() => {
-      expect(getByText('Order Placed Successfully!')).toBeTruthy();
-    }, { timeout: 3000 });
+    // Fast forward the initial API timeout
+    await act(async () => {
+      jest.advanceTimersByTime(1500);
+    });
+
+    // Verify success screen
+    expect(getByText('Order Confirmed!')).toBeTruthy();
+
+    // Fast forward the navigation timeout to clear open handles
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+    });
+
+    jest.useRealTimers();
   });
 });

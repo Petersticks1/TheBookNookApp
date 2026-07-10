@@ -56,14 +56,14 @@ export const booksApi = createApi({
       query: (id) => `works/${id}.json`,
       transformResponse: (response: any, meta, id) => {
         const mockData = generateMockData(id);
-        const description = response.description 
+        const description = response.description
           ? (typeof response.description === 'string' ? response.description : response.description.value)
           : 'No description available.';
-        
+
         return {
           id,
           title: response.title || 'Unknown Title',
-          author: 'Unknown Author', // authors endpoint requires separate fetch, mocked for simplicity
+          author: response.authors?.name || response.author_name || 'Unknown Author',
           description,
           image: response.covers && response.covers.length > 0 ? `https://covers.openlibrary.org/b/id/${response.covers[0]}-L.jpg` : '',
           category: response.subjects ? response.subjects[0] : 'Uncategorized',
