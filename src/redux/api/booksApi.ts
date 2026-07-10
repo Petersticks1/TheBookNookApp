@@ -38,6 +38,19 @@ export const booksApi = createApi({
         });
         return { docs, numFound: response.numFound };
       },
+      // Keep same cache entry for the same query string, so pages merge
+      serializeQueryArgs: ({ endpointName, queryArgs }) => {
+        return `${endpointName}-${queryArgs.query}`;
+      },
+      // Always merge incoming docs to the existing cache
+      merge: (currentCache, newItems) => {
+        currentCache.docs.push(...newItems.docs);
+        currentCache.numFound = newItems.numFound;
+      },
+      // Refetch when the page arg changes
+      forceRefetch({ currentArg, previousArg }) {
+        return currentArg?.page !== previousArg?.page;
+      },
     }),
     getBookDetails: builder.query<Book, string>({
       query: (id) => `works/${id}.json`,

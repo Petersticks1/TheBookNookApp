@@ -2,10 +2,16 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, runOnJS } from 'react-native-reanimated';
 import { Book } from '@/types';
 import { colors, spacing, radius, typography } from '@/theme';
 import { BookPrice, Rating } from '@/components/common';
+import { Iconify } from 'react-native-iconify';
+import { useAppDispatch } from '@/redux/hooks';
+import { addToCart } from '@/redux/slices/cartSlice';
+import { Dimensions } from 'react-native';
+
+const { width, height } = Dimensions.get('window');
 
 interface BookCardProps {
   book: Book;
@@ -27,12 +33,51 @@ export const BookCard = ({ book }: BookCardProps) => {
     scale.value = withSpring(1);
   };
 
+  const dispatch = useAppDispatch();
+  const [isAnimating, setIsAnimating] = React.useState(false);
+  
+  const flyX = useSharedValue(0);
+  const flyY = useSharedValue(0);
+  const flyScale = useSharedValue(1);
+  const flyOpacity = useSharedValue(0);
+
+  const flyingImageStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: flyX.value },
+      { translateY: flyY.value },
+      { scale: flyScale.value },
+    ],
+    opacity: flyOpacity.value,
+  }));
+
+  const handleAddToCart = () => {
+    if (isAnimating) return;
+    
+    setIsAnimating(true);
+    flyOpacity.value = 1;
+    flyX.value = 0;
+    flyY.value = 0;
+    flyScale.value = 1;
+
+    dispatch(addToCart(book));
+
+    // Fly towards top right (cart icon)
+    flyX.value = withTiming(width - 120, { duration: 600 });
+    flyY.value = withTiming(-height + 100, { duration: 600 });
+    flyScale.value = withTiming(0.1, { duration: 600 });
+    flyOpacity.value = withTiming(0, { duration: 600 }, (finished) => {
+      if (finished) {
+        runOnJS(setIsAnimating)(false);
+      }
+    });
+  };
+
   const handlePress = () => {
     router.push(`/book/${book.id}`);
   };
 
   return (
-    <Animated.View style={[styles.container, animatedStyle]}>
+    <Animated.View style={[styles.container, animatedStyle, isAnimating && { zIndex: 100 }]}>
       <TouchableOpacity
         activeOpacity={0.9}
         onPressIn={handlePressIn}
@@ -42,19 +87,33 @@ export const BookCard = ({ book }: BookCardProps) => {
         accessibilityRole="button"
         accessibilityLabel={`View details for ${book.title}`}
       >
-        <Image
-          source={book.image}
-          style={styles.image}
-          contentFit="cover"
-          transition={300}
-          placeholder="LKN]a0~q.8?b_3RjD%t7Rj%MD%WB" // Blurhash example
-        />
+        <View style={styles.imageContainer}>
+          <Image
+            source={book.image}
+            style={styles.image}
+            contentFit="cover"
+            transition={300}
+            placeholder="LKN]a0~q.8?b_3RjD%t7Rj%MD%WB"
+          />
+          {isAnimating && (
+            <Animated.View style={[styles.flyingImageWrapper, flyingImageStyle]} pointerEvents="none">
+              <Image source={book.image} style={styles.image} contentFit="cover" />
+            </Animated.View>
+          )}
+        </View>
         <View style={styles.content}>
           <Text style={styles.title} numberOfLines={2}>{book.title}</Text>
           <Text style={styles.author} numberOfLines={1}>{book.author}</Text>
           <Rating rating={book.rating} reviewCount={book.reviewCount} />
           <View style={styles.footer}>
             <BookPrice price={book.price} />
+            <TouchableOpacity 
+              onPress={handleAddToCart} 
+              style={styles.cartButton}
+              accessibilityLabel={`Add ${book.title} to cart`}
+            >
+              <Iconify icon="mdi:cart-plus" size={20} color={colors.primary} />
+            </TouchableOpacity>
           </View>
         </View>
       </TouchableOpacity>
@@ -78,11 +137,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: spacing.sm,
   },
-  image: {
+  imageContainer: {
     width: 80,
     height: 120,
     borderRadius: radius.sm,
     backgroundColor: colors.border,
+    zIndex: 2,
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    borderRadius: radius.sm,
+  },
+  flyingImageWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 80,
+    height: 120,
+    zIndex: 1000,
   },
   content: {
     flex: 1,
@@ -102,5 +175,13 @@ const styles = StyleSheet.create({
   },
   footer: {
     marginTop: 'auto',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  cartButton: {
+    padding: spacing.xs,
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.full,
   },
 });

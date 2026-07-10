@@ -12,7 +12,8 @@ module.exports = function (api) {
             'mdi:cart',
             'mdi:star',
             'mdi:trash-can-outline',
-            'mdi:check'
+            'mdi:check',
+            'mdi:cart-plus'
           ],
         },
       ],
