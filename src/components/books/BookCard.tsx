@@ -95,16 +95,28 @@ export const BookCard = ({ book }: BookCardProps) => {
         accessibilityLabel={`View details for ${book.title}`}
       >
         <View style={styles.imageContainer}>
-          <Image
-            source={book.image}
-            style={styles.image}
-            contentFit="cover"
-            transition={300}
-            placeholder="LKN]a0~q.8?b_3RjD%t7Rj%MD%WB"
-          />
+          {book.image ? (
+            <Image
+              source={book.image}
+              style={styles.image}
+              contentFit="cover"
+              transition={300}
+              placeholder="LKN]a0~q.8?b_3RjD%t7Rj%MD%WB"
+            />
+          ) : (
+            <View style={[styles.image, styles.fallbackImage]}>
+              <Iconify icon="mdi:book-open-page-variant" size={48} color={colors.text.secondary} />
+            </View>
+          )}
           {isAnimating && (
             <Animated.View style={[styles.flyingImageWrapper, flyingImageStyle]} pointerEvents="none">
-              <Image source={book.image} style={styles.image} contentFit="cover" />
+              {book.image ? (
+                <Image source={book.image} style={styles.image} contentFit="cover" />
+              ) : (
+                <View style={[styles.image, styles.fallbackImage]}>
+                  <Iconify icon="mdi:book-open-page-variant" size={48} color={colors.text.secondary} />
+                </View>
+              )}
             </Animated.View>
           )}
         </View>
@@ -155,6 +167,13 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: radius.sm,
+  },
+  fallbackImage: {
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   flyingImageWrapper: {
     position: 'absolute',

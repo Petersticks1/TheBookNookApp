@@ -81,19 +81,31 @@ export default function BookDetailsScreen() {
 
         <View style={styles.header}>
           <View style={styles.imageContainer}>
-            <TouchableOpacity onPress={() => setIsPreviewVisible(true)} activeOpacity={0.9}>
-              <Image
-                source={book.image}
-                style={styles.image}
-                contentFit="cover"
-                transition={300}
-              />
+            <TouchableOpacity onPress={() => setIsPreviewVisible(true)} activeOpacity={0.9} disabled={!book.image}>
+              {book.image ? (
+                <Image
+                  source={book.image}
+                  style={styles.image}
+                  contentFit="cover"
+                  transition={300}
+                />
+              ) : (
+                <View style={[styles.image, styles.fallbackImage]}>
+                  <Iconify icon="mdi:book-open-page-variant" size={64} color={colors.text.secondary} />
+                </View>
+              )}
             </TouchableOpacity>
 
             {/* Flying Image Clone */}
             {isAnimating && (
               <Animated.View style={[styles.flyingImageWrapper, flyingImageStyle]} pointerEvents="none">
-                <Image source={book.image} style={styles.image} contentFit="cover" />
+                {book.image ? (
+                  <Image source={book.image} style={styles.image} contentFit="cover" />
+                ) : (
+                  <View style={[styles.image, styles.fallbackImage]}>
+                    <Iconify icon="mdi:book-open-page-variant" size={64} color={colors.text.secondary} />
+                  </View>
+                )}
               </Animated.View>
             )}
           </View>
@@ -150,11 +162,17 @@ export default function BookDetailsScreen() {
           >
             <Iconify icon="mdi:close" size={32} color="#fff" />
           </TouchableOpacity>
-          <Image
-            source={book.image}
-            style={styles.modalImage}
-            contentFit="contain"
-          />
+          {book.image ? (
+            <Image
+              source={book.image}
+              style={styles.modalImage}
+              contentFit="contain"
+            />
+          ) : (
+            <View style={[styles.modalImage, styles.fallbackImage, { backgroundColor: 'transparent', borderWidth: 0 }]}>
+              <Iconify icon="mdi:book-open-page-variant" size={120} color="#fff" />
+            </View>
+          )}
         </TouchableOpacity>
       </Modal>
     </View>
@@ -188,6 +206,14 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: '100%',
+    borderRadius: radius.md,
+  },
+  fallbackImage: {
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.md,
   },
   flyingImageWrapper: {
